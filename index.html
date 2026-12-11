@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F5">
+<title>alenda · prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierna, serena, cercana — una app para quien cuida
+   IDEA: el diseño de alenda como web responsiva: móvil primero, barra lateral en escritorio
+   PICTURE: la propia app; fotos de campo y abrazo, degradado de marca en el perfil
+   COLOUR: tinta #1D1D1B, gris #F5F5F5, magenta #EB1763→violeta, lima/amarillo/rosa del test
+   TYPE: Host Grotesk Light y Light Italic; LAYOUT: una columna en móvil, rejillas a partir de 900px */
+:root{color-scheme:light;--ink:#1D1D1B;--bg:#F5F5F5;--line:#1D1D1B;--mute:#6E6E6A;--soft:#E7E7E7;--pink:#EB1763;--violet:#9B55D6;--link:#9061E0;
+--lime:#CEF38A;--yellow:#FCF253;--rose:#EB1763;--green:#88AD23;--greenbg:#F3FCE2;--side:236px;--gut:clamp(18px,4vw,40px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);font:300 16px/1.45 "Host Grotesk",system-ui,sans-serif;color:var(--ink);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{display:block;fill:currentColor}
+.fade{animation:fade .35s ease both}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+#view{min-height:100dvh;display:flex;flex-direction:column}
+#view>*{flex:1}
+.fade>.prof,.fade>.dk,.fade>.reg,.fade>.tintro,.fade>.auth,.fade>.splash{flex:1}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 var(--gut)}
+body.has-nav #view{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* cabecera */
+.hd{position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hd .wrap{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:10px}
+.hd-t{text-align:center;font-size:15px;font-weight:400}
+.hd-r{display:flex;gap:4px}.ibtn{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.hd-r .ic{width:28px;height:28px;stroke-width:1.5}
+.sl{font-style:italic;font-weight:300;font-size:22px;margin:30px 0 12px;letter-spacing:-.01em;display:flex;align-items:center;gap:4px}
+.sl .ibtn .ic{width:22px;height:22px}
+
+/* botones y campos */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border-radius:7px;font-size:15px;font-weight:400;transition:transform .12s,opacity .2s;text-decoration:none;padding:0 16px;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn.dark{background:var(--ink);color:#fff}.btn.out{border:1px solid var(--ink)}.btn.white{background:#fff;color:var(--ink)}
+.btn.grey{background:#E4E4E4}.btn.warn{color:var(--pink);border:1px solid var(--pink)}.btn .ic{width:20px;height:20px}
+.lnk{display:block;margin:14px auto 0;text-decoration:underline;text-underline-offset:3px;font-size:14px;min-height:32px}
+.stack{display:grid;gap:12px}
+.f{position:relative;display:block;border-bottom:1px solid var(--line);margin-top:10px}
+.f input,.f select,.f textarea{width:100%;border:0;background:transparent;padding:21px 34px 5px 6px;height:50px;line-height:22px;font-size:16px;font-weight:300;outline:0;appearance:none;-webkit-appearance:none;border-radius:0}
+.f input::-webkit-inner-spin-button{display:none}.f textarea{height:auto;min-height:74px;resize:vertical}
+.f>span{position:absolute;left:6px;top:16px;font-style:italic;font-size:15px;pointer-events:none;transition:.18s;color:var(--ink)}
+.f input:focus+span,.f input:not(:placeholder-shown)+span,.f textarea:focus+span,.f textarea:not(:placeholder-shown)+span,.f.has>span{top:2px;font-size:12px;color:var(--mute)}
+.f>.ic,.f>.eye{position:absolute;right:4px;bottom:8px;width:22px;height:22px;pointer-events:none}
+.f>.eye{pointer-events:auto;width:34px;height:34px;bottom:3px;display:grid;place-items:center}
+.f:focus-within{border-color:var(--pink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:12px;cursor:pointer}
+.chk input{appearance:none;width:14px;height:14px;border:1.3px solid var(--ink);border-radius:3px;margin-top:3px;flex:none}
+.chk input:checked{background:var(--ink);box-shadow:inset 0 0 0 2px #fff}
+.chk .dcare{color:var(--link)}
+.err{color:var(--pink);font-size:13px;min-height:18px;margin:8px 0 0}
+.lbl{font-size:13px;color:var(--mute);margin:18px 0 8px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{position:relative}.pill input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.pill span{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border-radius:20px;border:1px solid #cfcfcf;font-size:14px;background:#fff}
+.pill input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:400}
+.pill input:focus-visible+span{outline:2px solid var(--pink);outline-offset:2px}
+.pill i{width:10px;height:10px;border-radius:50%}
+.pill .ic{width:18px;height:18px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw label{position:relative;width:34px;height:34px}
+.sw input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.sw span{display:block;width:100%;height:100%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
+.sw input:checked+span{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.sw input:focus-visible+span{outline:2px solid var(--pink);outline-offset:4px}
+
+/* splash */
+.splash{position:fixed;inset:0;background:#2a2a28 url(assets/hug.jpg) center/cover;z-index:40;overflow:hidden}
+.splash::before{content:"";position:absolute;inset:-40px;background:inherit;filter:blur(30px) brightness(.85)}
+.splash video{position:relative;width:100%;height:100%;object-fit:cover}
+@media(min-aspect-ratio:3/4){.splash video{object-fit:contain}}
+.skip{position:absolute;right:18px;top:calc(18px + env(safe-area-inset-top));color:#fff;background:rgba(0,0,0,.3);backdrop-filter:blur(6px);padding:0 16px;min-height:36px;border-radius:20px;font-size:13px;z-index:2}
+
+/* acceso y registro */
+.auth{display:flex;flex-direction:column}
+.hero{position:relative;min-height:56dvh;background:center/cover;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:calc(40px + env(safe-area-inset-top)) 26px 64px;isolation:isolate}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.12) 60%,rgba(0,0,0,.32));z-index:-1}
+.hero .logo{margin:0 auto}
+.hero h1{font-weight:500;font-size:clamp(34px,5vw,56px);line-height:1.02;margin:0;letter-spacing:-.02em}.hero h1 em{font-weight:500}
+.fab{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;color:#fff;z-index:3}.fab .ic{width:28px;height:28px;stroke-width:1.5}
+.card-sheet{position:relative;margin-top:-36px;background:var(--bg);border-radius:28px 28px 0 0;padding:26px 30px 34px;flex:1}
+.card-sheet form,.card-sheet>.in{max-width:440px;margin:0 auto}
+@media(min-width:900px){
+ .auth{flex-direction:row;min-height:100dvh}
+ .auth .hero{flex:1.1;min-height:auto;padding:48px 56px 64px;position:sticky;top:0;height:100dvh}
+ .auth .card-sheet{margin:0;border-radius:0;flex:1;display:flex;align-items:center;padding:48px}
+ .auth .card-sheet form{width:100%}
+}
+.reg{background:url(assets/wheat-blur.jpg) top/100% auto no-repeat,var(--bg);display:flex;flex-direction:column;position:relative}
+.reg-top{height:118px;flex:none;display:grid;place-items:center;color:#fff;padding-top:env(safe-area-inset-top)}
+.reg .card-sheet{margin-top:0}
+@media(min-width:700px){.reg{background:url(assets/wheat-blur.jpg) center/cover fixed;padding-bottom:48px}.reg .card-sheet{flex:none;width:min(600px,92vw);margin:0 auto;border-radius:28px;padding:36px 48px 40px}}
+.steps{display:flex;align-items:center;justify-content:center;margin:2px 0 26px}
+.steps i{width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:13px;background:var(--bg)}
+.steps i.on{background:var(--ink);color:#fff}.steps b{width:44px;height:1px}.steps b.on{background:var(--ink)}.steps b.gap{width:22px}
+.ttl{font-style:italic;font-weight:300;font-size:20px;margin:0}.sub{font-style:italic;font-size:14px;margin:2px 0 8px}
+.dep{border:0;margin:0;padding:0}.dep+.dep{margin-top:26px;padding-top:12px;border-top:1px dashed #bdbdbd}
+.dep legend{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;width:100%;padding:0}
+.dep legend button{color:var(--pink);font-size:13px;min-height:32px}
+.hint{font-size:13px;color:var(--mute);text-align:center;margin:16px 0 0}
+
+/* test */
+.tintro{background:#F4F4F4;display:flex;flex-direction:column;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 34px 26px;text-align:center;position:relative}
+.tintro .fab{color:var(--ink)}
+.tintro .mk{width:170px;height:170px;margin-top:auto;overflow:hidden}.tintro video{width:100%;height:100%;object-fit:cover}
+.tintro p{font-size:16px;margin:18px 0 0;max-width:400px}.tintro .note{font-size:13px;color:var(--mute);margin-top:10px}
+.tintro .btn{margin-top:34px;max-width:320px}.tintro .lnk{margin-top:auto}
+.dk{background:var(--ink);color:#fff;display:flex;flex-direction:column}
+.dk .hd{background:color-mix(in srgb,var(--ink) 92%,transparent);color:#fff}
+.qh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(18px + env(safe-area-inset-top)) var(--gut) 0;width:100%;max-width:640px;margin:0 auto}
+.qh .n{font-style:italic;font-size:18px;margin-left:auto}.qh .ibtn{color:#fff}.qh .ibtn .ic{width:26px;height:26px;stroke-width:1.5}
+.prog{height:2px;background:rgba(255,255,255,.14);margin:12px auto 0;border-radius:2px;width:calc(100% - 2*var(--gut));max-width:592px}.prog i{display:block;height:100%;background:#fff;border-radius:2px;transition:width .4s}
+.qb{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 34px 30px;width:100%;max-width:520px;margin:0 auto}
+.qb h2{font-weight:300;font-size:clamp(24px,3vw,30px);line-height:1.2;text-align:center;margin:0 0 40px;text-wrap:balance}
+.ans{display:block;width:100%;min-height:52px;border-radius:7px;color:var(--ink);font-size:16px;font-weight:400;margin-top:14px;transition:transform .15s,box-shadow .15s}
+.ans:active,.ans.pk{transform:scale(.97)}.ans.sel{box-shadow:0 0 0 3px #fff}
+.a2{background:var(--lime)}.a1{background:var(--yellow)}.a0{background:var(--rose);color:#fff}
+.dk .lnk{color:#fff;margin-bottom:max(24px,env(safe-area-inset-bottom))}
+.calc{position:fixed;inset:0;background:var(--ink);display:grid;place-items:center;z-index:45;transition:opacity .5s}
+.calc video{width:220px;height:220px;object-fit:cover}.calc.out{opacity:0;pointer-events:none}
+.res{max-width:720px;margin:0 auto;padding:6px var(--gut) 40px;width:100%}
+.res .date{font-size:13px;color:rgba(255,255,255,.6);margin:24px 0 8px}
+.score{display:flex;align-items:baseline;gap:4px}.score b{font-weight:400;font-size:84px;line-height:.9;letter-spacing:-.04em}.score span{font-size:22px;opacity:.7}
+.res h1{font-size:clamp(28px,4vw,40px);line-height:1.08;font-weight:400;margin:14px 0 0;text-wrap:balance}
+.meter{position:relative;display:flex;gap:4px;margin:26px 0 8px;height:10px}.meter i{height:100%;border-radius:4px}
+.meter .mk{position:absolute;top:-6px;width:3px;height:22px;background:#fff;border-radius:2px;transform:translateX(-50%)}
+.mlab{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.55)}
+.res p.t{font-size:16px;color:rgba(255,255,255,.85);margin:22px 0 0;max-width:60ch}
+.dims{list-style:none;margin:10px 0 0;padding:0}.dims li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:15px}
+.dims li span:last-child{margin-left:auto;font-size:13px;color:rgba(255,255,255,.6);text-align:right}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.res .sl{color:#fff;margin:34px 0 4px}
+.res .acts{display:grid;gap:12px;margin-top:28px}
+@media(min-width:700px){.res .acts{grid-template-columns:1fr 1fr}}
+.disc{font-size:13px;color:rgba(255,255,255,.5);margin:22px 0 0}
+
+/* navegación */
+.nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;height:66px;background:#fff;border-radius:12px;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.12);max-width:520px;margin:0 auto}
+.nav .nlogo{display:none}
+.nav button{height:100%;display:grid;place-items:center}
+.nav span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;transition:background .2s,color .2s}
+.nav .on span{background:var(--pink);color:#fff}.nav .ic{width:26px;height:26px}.nav em{display:none}
+@media(min-width:900px){
+ body.has-nav #view{padding-left:var(--side);padding-bottom:0}
+ body.has-nav .fade>.wrap,body.has-nav .prof .wrap{padding-bottom:56px}
+ .nav{left:0;top:0;bottom:0;right:auto;width:var(--side);height:auto;border-radius:0;max-width:none;margin:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:26px 16px;box-shadow:1px 0 0 #e4e4e4}
+ .nav .nlogo{display:flex;align-items:center;gap:10px;padding:0 10px 26px;font-size:22px;font-weight:400;letter-spacing:-.01em}
+ .nav button{height:auto;display:flex;align-items:center;gap:12px;padding:6px;border-radius:30px;text-align:left}
+ .nav button:hover{background:#f3f3f3}
+ .nav span{width:44px;height:44px}.nav em{display:block;font-style:normal;font-size:15px;font-weight:400}
+ .nav .on{background:#fdeef4}.nav .on:hover{background:#fdeef4}
+ body.has-nav .hd .logo-m{display:none}
+ body.has-nav .hd .wrap{grid-template-columns:1fr auto}.hd-t{text-align:left;font-size:20px}
+}
+
+/* inicio */
+.hi h1{font-style:italic;font-weight:300;font-size:clamp(24px,3vw,32px);margin:16px 0 4px}.hi p{margin:0;font-size:16px;max-width:52ch}.hi em{color:var(--link)}
+.tcard{border-radius:12px;padding:20px 18px 18px;color:#fff;background:linear-gradient(135deg,#EB1763 0%,#C2349E 55%,#9B55D6 100%)}
+.tcard h2{font-size:20px;font-weight:600;margin:0}.tcard p{margin:8px 0 16px;font-size:15px;line-height:1.35}
+.tcard.done h2{font-weight:500}.tcard .bdg{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;color:var(--ink);margin-bottom:10px;font-weight:400}
+.home-top{display:grid;gap:0;margin-top:22px}
+.home-top .sl{margin-top:30px}
+@media(min-width:900px){.home-top{grid-template-columns:1fr 1fr;gap:28px;align-items:start}.home-top .sl{margin-top:0}}
+.railbox{position:relative;margin:0 calc(-1*var(--gut))}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--gut);padding:2px var(--gut) 12px;scrollbar-width:thin;scrollbar-color:#cfcfcf transparent;cursor:grab;overscroll-behavior-x:contain}
+.rail.drag{cursor:grabbing;scroll-snap-type:none}.rail.drag *{pointer-events:none}
+.rail::-webkit-scrollbar{height:6px}.rail::-webkit-scrollbar-thumb{background:#d0d0d0;border-radius:3px}
+.rail>*{flex:none;scroll-snap-align:start;width:150px;height:156px;border-radius:9px;overflow:hidden;position:relative;background:var(--soft)}
+.rail img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.rail .all{display:flex;align-items:flex-end;padding:12px;font-size:20px;font-weight:600;line-height:1;text-align:left}
+.ghost{position:absolute;right:-14px;top:24px;width:80px;height:80px;stroke:#cfcfcf;stroke-width:1.3}
+.rail .cap{position:absolute;left:0;right:0;bottom:0;padding:24px 10px 8px;color:#fff;font-size:13px;font-weight:400;background:linear-gradient(transparent,rgba(0,0,0,.58));text-align:left}
+.rail .soonc .cap{color:var(--ink);background:none}.rail .soonc b{position:absolute;left:8px;top:8px;font-size:12px;font-weight:400;background:#fff;border-radius:20px;padding:2px 9px}
+.rarr{position:absolute;top:58px;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.15);display:grid;place-items:center;z-index:2;transition:opacity .2s}
+.rarr.l{left:8px}.rarr.r{right:8px}.rarr[disabled]{opacity:0;pointer-events:none}.rarr .ic{width:20px;height:20px;stroke-width:2}
+@media(hover:none){.rarr{display:none}}
+.ev{display:block;width:100%;text-align:left;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 72%,#000);padding:13px 15px;margin-bottom:10px;transition:transform .12s}
+.ev:active{transform:scale(.99)}
+.ev .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:400}
+.ev .top .ty{display:inline-flex;align-items:center;gap:6px}.ev .top .ic{width:15px;height:15px}
+.tag{background:var(--c);color:#fff;border-radius:20px;padding:1px 9px;font-size:12px;white-space:nowrap}
+.ev h3{margin:6px 0 2px;font-size:17px;font-weight:600}.ev p{margin:0;font-size:15px;line-height:1.3}
+.ev .pl{display:flex;align-items:center;gap:4px;font-size:12.5px;margin-top:8px}.ev .pl .ic{width:15px;height:15px}
+.empty{padding:16px;border-radius:10px;background:#EDEDED;font-size:14.5px;color:var(--mute);margin-bottom:10px}
+.when{font-size:13px;color:var(--mute);margin:14px 0 6px}
+.home-bot{display:grid;gap:14px;margin-top:30px}
+@media(min-width:900px){.home-bot{grid-template-columns:1.3fr 1fr}}
+.ayu{display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:center;padding:10px;border-radius:9px;background:#EAEAEA;text-align:left;width:100%}
+.ayu img{width:100%;height:86px;object-fit:cover;border-radius:6px}.ayu h3{font-style:italic;font-weight:300;font-size:20px;margin:0}.ayu p{margin:2px 0 0;font-size:14px;line-height:1.25}
+.gente{display:flex;flex-direction:column;justify-content:center;gap:10px;border-radius:9px;background:var(--ink);color:#fff;padding:18px;text-align:left;width:100%}
+.gente b{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:400}.gente small{font-size:14px;color:rgba(255,255,255,.75)}
+
+/* píldoras */
+.seg{display:flex;width:max-content;max-width:100%;margin:6px auto 18px;background:#E2E2E2;border-radius:8px;padding:3px}
+.seg button{padding:0 14px;border-radius:6px;font-size:14px;min-height:36px}.seg .on{background:#fff}
+@media(min-width:900px){.seg{margin-left:0}}
+.srch{display:flex;align-items:center;gap:4px;max-width:560px}
+.srch .f{flex:1;margin:0}.srch .f input{padding:12px 30px 8px 6px;height:44px;font-style:italic;font-size:15px}
+.srch .ibtn .ic{width:22px;height:22px}.ibtn.on{color:var(--pink)}.ibtn.on .ic{fill:currentColor}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding-top:12px}
+.chip{border:1px solid #cfcfcf;border-radius:20px;padding:0 12px;font-size:13px;min-height:34px}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,40vw),1fr));gap:20px 14px;padding-top:20px}
+.pc{text-align:left;position:relative;display:block}
+.pc .im{width:100%;aspect-ratio:1/1.05;border-radius:9px;overflow:hidden;background:var(--soft);position:relative;display:block}
+.pc img,.pc .sthumb{width:100%;height:100%;object-fit:cover;transition:transform .4s}.pc .im:hover img{transform:scale(1.03)}
+.pc h3{font-size:15px;font-weight:400;margin:7px 0 3px;line-height:1.2}
+.cat{display:inline-flex;align-items:center;gap:5px;font-size:12px;background:#EAEAEA;border-radius:20px;padding:2px 8px;line-height:1.3}
+.cat i{width:7px;height:7px;border-radius:50%;flex:none}
+.fav{position:absolute;right:4px;top:4px;width:40px;height:40px;display:grid;place-items:center;color:#fff}
+.fav .ic{width:20px;height:20px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.fav.on .ic{fill:var(--pink);stroke:var(--pink);filter:none}
+.soon .im{display:grid;place-items:center}.soon .im .ic{width:56px;height:56px;stroke:#cdcdcd;stroke-width:1.2}
+.soon .im b{position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:400;background:#fff;border-radius:20px;padding:2px 9px}
+.none{padding:30px 0;color:var(--mute);font-size:15px;text-align:center}
+.crumb{font-size:15px;margin:4px 0 14px}.crumb b{font-weight:500}
+.pdg{display:grid;gap:0}
+@media(min-width:900px){.pdg{grid-template-columns:1.05fr 1fr;gap:28px;align-items:start}.pdg .pimg{border-radius:14px;height:420px;position:sticky;top:90px}.pdg .pbody{margin:0;border-radius:18px}}
+.pimg{position:relative;border-radius:14px 14px 0 0;overflow:hidden;height:clamp(230px,40vw,320px);background:var(--soft);display:grid;place-items:center}
+.pimg img{width:100%;height:100%;object-fit:cover}
+.pimg.scn{height:auto;aspect-ratio:1000/560;background:#F4EFE7}.pimg.scn svg{position:absolute;inset:0;width:100%;height:100%;display:block}.pimg.scn .fav,.fav.favdk{color:var(--ink)}.fav.favdk .ic{filter:none}.pimg.scn .fav .ic{filter:none}
+@media(min-width:900px){.pdg .pimg.scn{height:auto;aspect-ratio:1000/560}}
+.sthumb{width:100%;height:100%;display:block;background:#F4EFE7}.pimg>.ic{width:80px;height:80px;stroke:#cdcdcd;stroke-width:1.1}
+.pimg .fav{top:10px;right:10px}.pimg .fav .ic{width:26px;height:26px}
+.pbody{position:relative;margin-top:-22px;background:#fff;border-radius:22px 22px 0 0;padding:14px 0 6px}
+.arr{display:flex;justify-content:flex-end;gap:6px;padding:0 16px}
+.arr button{width:36px;height:36px;border-radius:50%;background:#EDEDED;display:grid;place-items:center}.arr .ic{width:16px;height:16px;stroke-width:2}
+.arr button:disabled{opacity:.35}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;padding:12px 26px 8px;min-height:170px}
+.slide h2{font-size:clamp(22px,2.4vw,28px);font-weight:400;line-height:1.15;margin:0 0 12px;text-wrap:balance}.slide p{margin:0;font-size:16px}
+.slide .k{font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.dots{display:flex;gap:6px;justify-content:center;padding:6px 0 10px}.dots i{width:6px;height:6px;border-radius:50%;background:#d0d0d0;transition:.2s}.dots i.on{background:var(--pink);width:18px;border-radius:3px}
+details.full{background:#fff;padding:0 22px 4px;border-top:1px solid #eee}
+@media(min-width:900px){details.full{border-radius:14px;margin-top:14px;border:0}}
+details.full summary{cursor:pointer;padding:14px 0;font-size:15px;font-weight:400;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+details.full summary::-webkit-details-marker{display:none}details.full[open] summary .ic{transform:rotate(180deg)}
+details.full p,details.full li{font-size:15px}details.full .src{font-size:13px;color:var(--mute)}
+details.full ol{padding-left:20px}
+.back{padding:20px 0 0;max-width:420px;margin:0 auto}
+
+/* calendario */
+.calwho{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:0 14px;min-height:50px;margin:4px 0 16px;max-width:420px;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.calwho>.ic:first-child{width:20px;height:20px;color:var(--pink)}.calwho select{flex:1;appearance:none;-webkit-appearance:none;border:0;background:transparent;font-size:16px;font-weight:400;min-height:48px;outline:0;cursor:pointer;padding-right:28px}
+.calwho>.ic:last-child{position:absolute;right:12px;width:20px;height:20px;pointer-events:none}.calwho:focus-within{box-shadow:0 0 0 2px var(--pink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.calbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.calbar h2{font-size:18px;font-weight:400;margin:0 auto 0 4px;font-style:italic}
+.calbar .ibtn{background:#fff;width:40px;height:40px}.calbar .ibtn .ic{width:18px;height:18px;stroke-width:2}
+.calbar .today{min-height:40px;padding:0 14px;border-radius:20px;background:#fff;font-size:14px}
+.views{display:flex;background:#E2E2E2;border-radius:8px;padding:3px;width:max-content;margin-bottom:16px}
+.views button{padding:0 14px;min-height:36px;border-radius:6px;font-size:14px}.views .on{background:#fff}
+.calg{display:grid;gap:0}
+.calg.one{grid-template-columns:minmax(0,1fr)!important}
+@media(min-width:900px){.calg{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}.calg .sl{margin-top:0}}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.week button{border-radius:10px;padding:8px 0;display:grid;gap:2px;justify-items:center;font-size:12px;min-height:62px;background:#fff}
+.week button b{font-size:18px;font-weight:400}.week .on{background:var(--ink);color:#fff}.week .td:not(.on){box-shadow:inset 0 0 0 1px var(--ink)}
+.dts{display:flex;gap:3px;min-height:6px}.dts i{width:6px;height:6px;border-radius:50%}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.month .dow{font-size:12px;color:var(--mute);text-align:center;padding:4px 0}
+.month button{background:#fff;border-radius:8px;min-height:54px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px}
+.month button.out{background:transparent;color:#b3b3b0}.month .on{background:var(--ink);color:#fff}.month .td:not(.on){box-shadow:inset 0 0 0 1px var(--ink)}
+@media(min-width:900px){.month button{min-height:76px}}
+.agenda .when{font-size:14px;color:var(--ink);font-style:italic;margin:22px 0 8px;text-transform:none}
+.addbtn{margin-top:18px}
+
+/* perfil */
+.prof{background:url(assets/gradient.jpg) top/100% 640px no-repeat,#fff}
+.prof .hd{background:transparent;backdrop-filter:none;position:relative}
+.dep-bg{background:linear-gradient(180deg,#D9C4F3 0%,#EDE3F8 160px,#FBF7D9 340px,#fff 520px)}
+.pg{display:grid;gap:0}
+@media(min-width:900px){.pg{grid-template-columns:1fr 1fr;gap:48px;align-items:start}.pg .sl{margin-top:8px}}
+.av{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;margin:8px auto 0}.av .ic{width:50px;height:50px;stroke-width:1.4}
+.nm{display:flex;justify-content:center;align-items:center;gap:6px;font-size:20px;font-style:italic;font-weight:400;margin:10px 0 0}
+.nm .ibtn{width:36px;height:36px}.nm .ic{width:18px;height:18px}
+.meta{text-align:center;font-size:15px;margin:4px 0 0}
+.rows{padding-top:14px}.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding:16px 6px 7px;font-style:italic;font-size:15px}
+.row small{font-style:normal;font-size:12px;color:var(--mute);text-align:right}
+.depgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.dc{position:relative;background:#E6E6E6;border-radius:8px;padding:22px 10px 16px;text-align:center;font-size:16px}
+.dc small{display:block;font-size:14px;margin-top:2px}.dc .ic{position:absolute;right:8px;top:8px;width:18px;height:18px}
+.code label{font-size:12.5px}.code div{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:8px;padding:6px 6px 6px 18px;margin-top:6px;box-shadow:0 2px 10px rgba(0,0,0,.05);letter-spacing:.12em;font-size:15px}
+.code button{width:40px;height:40px;border-radius:7px;background:var(--ink);color:#fff;display:grid;place-items:center}.code .ic{width:18px;height:18px}
+.link{display:flex;justify-content:space-between;align-items:center;margin:8px 0 0;background:#EAEAEA;border-radius:8px;padding:4px 6px 4px 16px;font-style:italic}
+.link .ic{width:20px;height:20px}
+.narrow{max-width:520px;margin:0 auto}
+
+/* páginas de contenido */
+.card{background:#fff;border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 4px;font-size:16.5px;font-weight:500}.card p{margin:0;font-size:15px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.lead{font-size:17px;margin:6px 0 18px;max-width:60ch}
+.ban{border-radius:12px;overflow:hidden;height:clamp(150px,22vw,240px);margin-bottom:16px}.ban img{width:100%;height:100%;object-fit:cover}
+.small{font-size:13px;color:var(--mute);margin-top:16px}
+.soonc2{background:#fff;border-radius:12px;padding:16px 18px;position:relative;opacity:.9}
+.soonc2 h3{margin:22px 0 4px;font-size:16.5px;font-weight:500}.soonc2 p{margin:0;font-size:15px;color:var(--mute)}
+.soonc2 b{position:absolute;top:14px;left:18px;font-size:12px;font-weight:400;background:var(--soft);border-radius:20px;padding:2px 9px}
+.phone{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;background:#fff;border-radius:12px;padding:16px 16px 16px 18px}
+.phone h3{margin:0;font-size:16.5px;font-weight:500}.phone p{margin:0;font-size:14.5px;grid-column:1}.phone .num{font-size:24px;font-weight:400;letter-spacing:.01em;grid-column:1;white-space:nowrap}
+.phone .call{grid-row:1/4;grid-column:2;width:52px;height:52px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center}
+.phone .call .ic{width:24px;height:24px}
+.phone.urg{background:var(--ink);color:#fff}.phone.urg .call{background:#fff;color:var(--ink)}
+.res-mini{border-radius:12px;padding:16px 18px;display:flex;align-items:center;gap:14px;background:#fff;text-align:left;width:100%}
+.res-mini .dot{width:16px;height:16px}.res-mini span{font-size:15px}.res-mini b{margin-left:auto;font-weight:400}
+
+/* hojas, avisos y visita guiada */
+.shw{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end}
+.scrim{position:absolute;inset:0;background:rgba(20,20,18,.45);animation:fade .2s both}
+.sheet{outline:0;position:relative;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 26px calc(24px + env(safe-area-inset-bottom));max-height:90dvh;overflow-y:auto;animation:up .28s cubic-bezier(.2,.8,.2,1) both;width:100%}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#ccc;margin:0 auto 14px}
+@media(min-width:700px){.shw{justify-content:center;align-items:center;padding:24px}.sheet{max-width:540px;border-radius:22px;animation:pop .22s ease both;padding:26px 32px 28px}.sheet::before{display:none}}
+@keyframes pop{from{opacity:0;transform:scale(.97)}}
+.sheet h2{font-size:21px;font-weight:400;margin:0 0 6px}.sheet p{font-size:15px;margin:8px 0}
+.menu button{display:flex;width:100%;align-items:center;gap:12px;padding:0 2px;min-height:52px;border-bottom:1px solid #e2e2e2;font-size:16px;text-align:left}
+.menu button .ic{width:22px;height:22px}.menu .warn{color:var(--pink)}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.25s;z-index:60;pointer-events:none;width:max-content;max-width:86vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+#tour{position:fixed;inset:0;z-index:50}
+.tspot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(18,18,16,.66);transition:top .3s ease,left .3s ease,width .3s ease,height .3s ease;pointer-events:none;outline:2px solid #fff;outline-offset:2px}
+.tcatch{position:fixed;inset:0}
+.ttip{position:fixed;width:min(340px,calc(100vw - 24px));background:#fff;color:var(--ink);border-radius:14px;padding:16px 18px 14px;box-shadow:0 12px 40px rgba(0,0,0,.25);transition:top .3s ease,left .3s ease,opacity .2s}
+.ttip .k{font-size:12.5px;color:var(--pink);font-weight:400}
+.ttip h3{margin:4px 0 6px;font-size:18px;font-weight:500}.ttip p{margin:0;font-size:15px}
+.ttip .tb{display:flex;align-items:center;gap:8px;margin-top:14px}
+.ttip .tb .skip2{font-size:14px;color:var(--mute);text-decoration:underline;margin-right:auto;min-height:40px}
+.ttip .tb .btn{width:auto;min-height:40px}
+</style>
+</head>
+<body>
+<main id="view" aria-live="polite"></main>
+<div id="chrome"></div>
+<div id="layer"></div>
+<div id="tour" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="logo" viewBox="182.5 415.4 65.02 59.97"><path d="M 238.160156 454.628906 L 245.1875 454.628906 L 245.1875 473.070312 L 238.160156 473.070312 C 238.160156 466.765625 233.046875 461.652344 226.738281 461.652344 C 223.339844 461.652344 220.117188 463.167969 217.949219 465.78125 C 217.828125 465.921875 217.738281 466.042969 217.589844 466.238281 C 211.175781 474.152344 199.558594 475.371094 191.640625 468.957031 C 183.722656 462.542969 182.507812 450.925781 188.921875 443.007812 C 195.335938 435.09375 206.953125 433.875 214.871094 440.289062 C 215.867188 441.097656 216.78125 442.011719 217.589844 443.007812 C 217.734375 443.179688 217.820312 443.296875 217.929688 443.441406 C 221.941406 448.308594 229.136719 449 234.003906 444.988281 C 238.871094 440.980469 239.5625 433.78125 235.554688 428.914062 C 231.542969 424.050781 224.34375 423.355469 219.476562 427.367188 C 218.914062 427.832031 218.394531 428.351562 217.929688 428.914062 C 217.824219 429.042969 217.738281 429.152344 217.65625 429.261719 C 215.261719 432.253906 211.996094 434.425781 208.316406 435.476562 C 206.671875 435.945312 204.972656 436.179688 203.261719 436.179688 C 193.074219 436.179688 184.816406 427.921875 184.816406 417.730469 L 191.839844 417.730469 C 191.839844 424.035156 196.949219 429.148438 203.257812 429.152344 C 206.667969 429.152344 209.902344 427.632812 212.070312 424.996094 C 212.183594 424.859375 212.269531 424.753906 212.351562 424.640625 C 218.726562 416.6875 230.339844 415.40625 238.289062 421.78125 C 246.242188 428.152344 247.523438 439.765625 241.148438 447.71875 C 234.777344 455.671875 223.164062 456.949219 215.210938 450.578125 C 214.148438 449.726562 213.1875 448.761719 212.335938 447.699219 C 212.273438 447.617188 212.21875 447.546875 212.140625 447.449219 C 208.175781 442.542969 200.988281 441.78125 196.082031 445.742188 C 191.179688 449.707031 190.414062 456.894531 194.378906 461.800781 C 198.339844 466.703125 205.527344 467.46875 210.433594 463.507812 C 211.0625 463 211.632812 462.425781 212.140625 461.800781 C 212.199219 461.726562 212.257812 461.652344 212.3125 461.578125 C 218.636719 453.636719 230.1875 452.300781 238.15625 458.585938 Z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.6v.1"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7.4v.1M12 12v.1M12 16.6v.1" stroke-width="2.4"/></symbol>
+<symbol id="i-care" viewBox="0 0 24 24"><path d="M12 20.5s-8-4.6-8-10.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8 2.5c0 5.8-8 10.4-8 10.4z"/><path d="M7.5 12.2h2.6l1.4-2.4 2 4.6 1.4-2.2h1.6"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M11 13.6l1.5-1v5"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8v5l4.2-2.5z"/><path d="M7 20.5h10"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.6 3.3-5.8 6.5-5.8s5.8 2.2 6.5 5.8M15.5 4.8a3.5 3.5 0 0 1 0 6.6M18 14.6c2 .7 3.2 2.6 3.6 5.4"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-8-4.6-8-10.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8 2.5c0 5.8-8 10.4-8 10.4z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 3.5c4.7 0 8.5 3.4 8.5 7.7s-3.8 7.7-8.5 7.7c-1.1 0-2.2-.2-3.2-.5L4 20l1.3-3.9a7.4 7.4 0 0 1-1.8-4.9c0-4.3 3.8-7.7 8.5-7.7z"/><path d="M8.5 11.2h.1M12 11.2h.1M15.5 11.2h.1" stroke-width="2.2"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+<symbol id="i-unlink" viewBox="0 0 24 24"><path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 3.5 8.6M8 12h3M3 3l18 18"/></symbol>
+<symbol id="i-userplus" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21c.8-4 3.5-6.5 7-6.5 1.4 0 2.6.4 3.7 1M19 14v6M16 17h6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+<defs><linearGradient x1="2082.8" y1="291.3" x2="2082.8" y2="229.5" gradientUnits="userSpaceOnUse" id="elDegradado_sin_nombre_21"><stop offset="0" stop-color="#f9ee87"/><stop offset="1" stop-color="#f9ee87" stop-opacity="0"/></linearGradient><linearGradient x1="2079.2" y1="679.8" x2="2079.2" y2="552.4" gradientTransform="translate(4165.507 1077.474) rotate(-180)" id="elDegradado_sin_nombre_211" href="#elDegradado_sin_nombre_21"/><g id="cg-bB1"><rect fill="#683ac1" x="592.1" y="207.8" width="59" height="197.6" rx="29.5" ry="29.5" transform="translate(-71.4 317.6) rotate(-27.2)"/></g><g id="cg-bB2"><path fill="#f1b3a8" d="M783.1,470.8c-2.6-1.1-5.3-2-7.9-3-7-2.5-26.8-11.3-25.4-30.1,1.3-17.2,21.7-15.9,31.7-14.2,3.9.7,7.9.5,11.7-.6l19.6-5.7c3-.9,6.1.9,6.9,4h0c.7,2.7-.7,5.4-3.3,6.4l-14.5,6,36.6,13.9c1.6.6,2.5,2.4,2,4h0c-.5,1.5-2,2.5-3.6,2.2l-20.2-3,24.5,11c2,.9,2.8,3.3,1.7,5.2h0c-.9,1.5-2.6,2.2-4.3,1.7l-21.3-6.3,18.4,10.6c2,1.1,2.6,3.6,1.5,5.6h0c-1,1.8-3.3,2.6-5.2,1.8l-19.2-8.1,15.1,10.7c1.1.8,1.5,2.1.9,3.3h0c-.6,1.4-2.2,2.1-3.6,1.5l-42.2-17Z"/><path fill="#683ac1" d="M776.3,423.1l-20.4,33.8-113.1-57.3c-13.9-8.4-18.4-26.6-10-40.5h0c8.4-13.9,26.6-18.4,40.5-10l103,73.9Z"/><polygon fill="#e2f2ff" points="776.3 423.1 755.9 456.9 741.7 449.7 753.9 444.2 750.3 430.9 764 414.2 776.3 423.1"/></g><g id="cg-bF1"><rect fill="#8b58db" x="375.9" y="218.4" width="59" height="197.6" rx="29.5" ry="29.5" transform="translate(282.5 -182.7) rotate(38.1)"/></g><g id="cg-bF2"><path fill="#f1b3a8" d="M324.4,530.6c.1-2.8.2-5.6.2-8.5,0-7.5,1.7-29.1,19.9-34,16.6-4.5,22.3,15.1,24.1,25.1.7,3.9,2.2,7.6,4.5,10.8l11.9,16.6c1.8,2.5,1.2,6.1-1.4,7.8h0c-2.3,1.5-5.3,1.1-7.2-.9l-10.5-11.6-.9,39.1c0,1.7-1.4,3.1-3.1,3.2h0c-1.6,0-3-1.1-3.3-2.6l-4-20.1-2.1,26.7c-.2,2.2-2.2,3.8-4.4,3.4h0c-1.7-.3-2.9-1.7-3-3.4l-1.2-22.2-3.8,20.9c-.4,2.2-2.5,3.7-4.7,3.3h0c-2.1-.4-3.5-2.2-3.4-4.3l1.2-20.8-5,17.8c-.4,1.2-1.5,2.1-2.8,2h0c-1.5,0-2.7-1.4-2.6-2.9l1.8-45.5Z"/><path fill="#8b58db" d="M364.2,506.4l-39.3-4.4,4.8-126.7c1.8-16.2,16.5-27.8,32.7-26h0c16.2,1.8,27.8,16.5,26,32.7l-24.2,124.4Z"/><polygon fill="#e2f2ff" points="364.2 506.4 324.9 502 325.5 486.1 335.7 494.9 346.2 486.1 367.1 491.5 364.2 506.4"/></g><g id="cg-lBt"><path fill="#833c28" d="M610.6,460.6l81.5,257.7c6.3,20-2.7,41.6-21.3,51.1h0c-22,11.3-49,1.7-58.9-21l-58.6-134.2c-12.9-29.5-19.6-61.5-18.5-93.7.5-17.1,3.1-34,9.8-45.6s19-22.5,29.6-28.5c13.9-8,31.7-1.1,36.5,14.2Z"/></g><g id="cg-lBs"><path fill="#833c28" d="M654.6,683.5h0c24.4,0,44.2,19.8,44.2,44.2v225.5h-88.3v-225.5c0-24.4,19.8-44.2,44.2-44.2Z" transform="translate(-34.8 29.1) rotate(-2.5)"/><polygon fill="#752f1f" points="613 934.5 706 932.7 704.5 951.2 616.3 955 613 934.5"/></g><g id="cg-lBf"><rect fill="#e2f2ff" x="633.1" y="948.4" width="65.3" height="19.4"/><path fill="#010d19" d="M633.1,980.9v51.3h124.7v-28.8l-43.5-11.1c-4.9-1.3-8.9-4.9-10.6-9.6l-5.4-14.9h-65.3v13.1Z"/><path fill="#e2f2ff" d="M757.8,1003.4v28.8h-126.3v10h158.2v-10h-1.8s1.9-27.5-30-28.8Z"/></g><g id="cg-lFt"><path fill="#b46226" d="M547.6,448.7l-9.7,270.1c-.8,20.9-16.5,38.2-37.2,41h0c-24.5,3.3-46.7-14.9-48.4-39.6l-10.2-146c-2.2-32.1,2.2-64.5,14-94.5,6.2-15.9,14.4-31,24.5-39.7,11.8-10,25.5-14.8,37.5-17,15.8-2.9,30.2,9.6,29.6,25.6Z"/></g><g id="cg-lFs"><path fill="#b46226" d="M482.8,684.5h0c24.4,0,44.2,19.8,44.2,44.2v225.5h-88.3v-225.5c0-24.4,19.8-44.2,44.2-44.2Z" transform="translate(98.5 -50.6) rotate(6.7)"/><polygon fill="#833c28" points="423.3 927.3 515.4 940.4 511 958.4 423.3 948.1 423.3 927.3"/></g><g id="cg-lFf"><rect fill="#e2f2ff" x="427.9" y="948.4" width="65.3" height="19.4"/><path fill="#010d19" d="M427.9,980.9v51.3h124.7v-28.8l-43.5-11.1c-4.9-1.3-8.9-4.9-10.6-9.6l-5.4-14.9h-65.3v13.1Z"/><path fill="#e2f2ff" d="M552.6,1003.4v28.8h-126.3v10h158.2v-10h-1.8s1.9-27.5-30-28.8Z"/></g><g id="cg-torso"><path fill="#8b58db" d="M488.3,192.9l-63.8,51.7c-4.3,3.5-5.8,9-3.9,14l57.8,150.9h109.3s28.4-56.7,40.5-91.8c3.5-10.3,3.4-21.4-.3-31.6-7.8-21.3-15.1-47.9-18.7-61.6-1.5-5.8-5.6-10.7-11.3-13.4l-30.8-14.9-78.7-3.3Z"/><path fill="#b46226" d="M478.4,409.4h109.3l25.4,58.8c2.5,5.8,1.9,12.5-1.8,17.8l-33.8,49.5c-5.7,8.3-15.5,13.3-26.1,13.3h-30.1c-9.5,0-18.4-4-24.3-11l-35.4-41.8c-4.1-4.9-5.5-11.3-3.7-17.3l20.5-69.4Z"/></g><g id="cg-head"><g><path fill="#010d19" d="M564.4,57h24.9v135.3c0,6.9-5.6,12.4-12.4,12.4h0c-6.9,0-12.4-5.6-12.4-12.4V57h0Z"/><path fill="#010d19" d="M589.1,64.4h24.9v115c0,6.9-5.6,12.4-12.4,12.4h0c-6.9,0-12.4-5.6-12.4-12.4v-115h0Z"/><rect fill="#f1b3a8" x="490.9" y="90" width="73.5" height="134.4"/><path fill="#f1b3a8" d="M557.6,183.3h-66.7V54.4h120.1v75.5c0,29.5-23.9,53.4-53.4,53.4Z"/><path fill="#010d19" d="M564.4,183.3s-38.4,5.6-49.3-26.4c.8,25.4,34.9,32.5,49.3,26.4Z"/><path fill="#010d19" d="M560.4,105.2s2.2,13.4,7,17.3,1.1,1.6.7,2.6c-2.2,5.5-7.8,6.9-7.8,6.9,0,0,6.3,0,9.4-5s1-4.7-.6-6.5c-5.6-6.2-8.8-15.4-8.8-15.4Z"/><ellipse fill="#010d19" cx="543.7" cy="109.1" rx="4.6" ry="8.7"/><ellipse fill="#010d19" cx="579.9" cy="109.1" rx="4.6" ry="8.7"/><path fill="#010d19" d="M546.7,89.9c-.7-.7-2.5-.7-3.4-.7s-2.6.3-3.7.8c-2.7,1.1-5,3.1-6.8,5.4,0,.1-.2.3,0,.4,0,0,.2,0,.2,0,1.4-.5,2.8-1.1,4.2-1.7,2-.8,4.1-1.4,6.1-2.1.6-.2,3.8-.9,3.6-1.9,0-.1,0-.2-.2-.3Z"/><path fill="#010d19" d="M578.4,89.9c.7-.7,2.5-.7,3.4-.7s2.6.3,3.7.8c2.7,1.1,5,3.1,6.8,5.4,0,.1.2.3,0,.4,0,0-.2,0-.2,0-1.4-.5-2.8-1.1-4.2-1.7-2-.8-4.1-1.4-6.1-2.1-.6-.2-3.8-.9-3.6-1.9,0-.1,0-.2.2-.3Z"/><path fill="#010d19" d="M485.2,54.4h22.4v127.4c0,6.2-5,11.2-11.2,11.2h0c-6.2,0-11.2-5-11.2-11.2V54.4h0Z"/><path fill="#010d19" d="M502.8,73.1s34.3,14.2,61.5-3.5l-3.9,8.1s33,2.6,40.6-16.8c2.8,5.9,12.9,7,12.9,7h0c0-27.2-22.1-49.3-49.3-49.3h-79.4v47.6"/><path fill="#010d19" d="M486.9,18.6v109.9c0,18.1-14.7,32.8-32.8,32.8h-19.7c-1.6,0-2.3-2-1-3l17-12.5c4.9-3.6,7.3-9.6,6.4-15.6l-11.5-70.1c0-22.9,18.6-41.5,41.5-41.5h0Z"/><path fill="#f1b3a8" d="M491.2,97.9h3.4v18.6h-3.4c-4.6,0-8.3-3.7-8.3-8.3v-2c0-4.6,3.7-8.3,8.3-8.3Z"/><polygon fill="#e2f2ff" points="564.4 196.2 539.2 224.5 564.4 234.6 564.4 196.2"/><polygon fill="#e2f2ff" points="539.2 224.5 490.9 192.9 486.9 230.7 539.2 224.5"/><path fill="#010d19" d="M564.1,152.8s-10.6.6-14.6-6.2c.4,5.2,6.5,8.7,14.6,6.2Z"/></g><path fill="#010d19" d="M490.9,192.9"/></g><g id="pa-bB1"><rect fill="#e57333" x="602.6" y="218.9" width="59" height="197.6" rx="29.5" ry="29.5" transform="translate(-74 274.5) rotate(-23.2)"/></g><g id="pa-bB2"><path fill="#fcd3b9" d="M780.5,491.2c-2.4-1.5-4.9-2.8-7.4-4.2-6.6-3.6-24.7-15.4-20.3-33.8,4-16.8,23.9-12.3,33.6-9.1,3.7,1.3,7.7,1.7,11.6,1.2l20.3-2.5c3.1-.4,5.9,1.9,6.2,5h0c.2,2.7-1.6,5.2-4.2,5.8l-15.2,3.6,33.9,19.5c1.5.9,2.1,2.7,1.3,4.3h0c-.7,1.4-2.4,2.1-3.9,1.7l-19.5-6.1,22.4,14.7c1.8,1.2,2.2,3.7.8,5.4h0c-1.1,1.3-2.9,1.7-4.5,1l-20-9.6,16.6,13.3c1.8,1.4,2,4,.6,5.8h0c-1.3,1.6-3.6,2.1-5.4.9l-17.7-11,13.2,13c.9.9,1.1,2.3.4,3.4h0c-.8,1.3-2.5,1.7-3.8.9l-39-23.4Z"/><path fill="#e57333" d="M778.3,444.6l-22.7,32.3-108.9-65c-13.3-9.4-16.5-27.8-7.1-41.1h0c9.4-13.3,27.8-16.5,41.1-7.1l97.6,80.9Z"/><polygon fill="#e2f2ff" points="778.3 444.6 755.6 476.9 742 468.8 754.5 464.1 751.9 450.6 766.7 434.9 778.3 444.6"/></g><g id="pa-bF1"><rect fill="#fe914e" x="369.8" y="219.9" width="59" height="197.6" rx="29.5" ry="29.5" transform="translate(282.1 -178.6) rotate(38.1)"/></g><g id="pa-bF2"><path fill="#fcd3b9" d="M318.3,532.1c.1-2.8.2-5.6.2-8.5,0-7.5,1.7-29.1,19.9-34,16.6-4.5,22.3,15.1,24.1,25.1.7,3.9,2.2,7.6,4.5,10.8l11.9,16.6c1.8,2.5,1.2,6.1-1.4,7.8h0c-2.3,1.5-5.3,1.1-7.2-.9l-10.5-11.6-.9,39.1c0,1.7-1.4,3.1-3.1,3.2h0c-1.6,0-3-1.1-3.3-2.6l-4-20.1-2.1,26.7c-.2,2.2-2.2,3.8-4.4,3.4h0c-1.7-.3-2.9-1.7-3-3.4l-1.2-22.2-3.8,20.9c-.4,2.2-2.5,3.7-4.7,3.3h0c-2.1-.4-3.5-2.2-3.4-4.3l1.2-20.8-5,17.8c-.4,1.2-1.5,2.1-2.8,2h0c-1.5,0-2.7-1.4-2.6-2.9l1.8-45.5Z"/><path fill="#fe914e" d="M358.1,507.9l-39.3-4.4,4.8-126.7c1.8-16.2,16.5-27.8,32.7-26h0c16.2,1.8,27.8,16.5,26,32.7l-24.2,124.4Z"/><polygon fill="#e2f2ff" points="358.1 507.9 318.9 503.5 319.5 487.6 329.6 496.4 340.1 487.5 361 493 358.1 507.9"/></g><g id="pa-lBt"><path fill="#140f23" d="M597,439.5l91.4,254.4c7.1,19.7-1.1,41.6-19.3,51.9h0c-21.6,12.1-48.9,3.6-59.7-18.7l-63.7-131.8c-14-29-21.9-60.7-22.2-92.9-.1-17.1,1.8-34.1,8-45.9,7.2-13.7,18.1-23.2,28.5-29.7,13.6-8.5,31.6-2.3,37,12.8Z"/></g><g id="pa-lBs"><path fill="#140f23" d="M706.1,972.4l-88.2,3.8-10.6-245c-1.1-24.4,17.8-45,42.2-46h0c24.4-1.1,45,17.8,46,42.2l10.6,245Z"/></g><g id="pa-lBf"><path fill="#fcd3b9" d="M614.1,980.9v51.3h124.7v-28.8l-43.5-11.1c-4.9-1.3-8.9-4.9-10.6-9.6l-5.4-14.9h-65.3v13.1Z"/><path fill="#b46226" d="M706,995l-10.6,34.8c-.4,1.4-1.7,2.4-3.2,2.4h-79.7v10h158.2v-10h-1.8s-.6-41.4-62.8-37.2Z"/></g><g id="pa-lFt"><path fill="#261c38" d="M547.6,448.7l-9.7,270.1c-.8,20.9-16.5,38.2-37.2,41h0c-24.5,3.3-46.7-14.9-48.4-39.6l-10.2-146c-2.2-32.1,2.2-64.5,14-94.5,6.2-15.9,14.4-31,24.5-39.7,11.8-10,25.5-14.8,37.5-17,15.8-2.9,30.2,9.6,29.6,25.6Z"/></g><g id="pa-lFs"><path fill="#261c38" d="M508.7,978l-87.7-10.3,28.5-243.6c2.8-24.2,24.8-41.6,49-38.7h0c24.2,2.8,41.6,24.8,38.7,49l-28.5,243.6Z"/></g><g id="pa-lFf"><path fill="#fcd3b9" d="M427.9,980.9v51.3h124.7v-28.8l-43.5-11.1c-4.9-1.3-8.9-4.9-10.6-9.6l-5.4-14.9h-65.3v13.1Z"/><path fill="#b46226" d="M519.8,995l-10.6,34.8c-.4,1.4-1.7,2.4-3.2,2.4h-79.7v10h158.2v-10h-1.8s-.6-41.4-62.8-37.2Z"/></g><g id="pa-torso"><path fill="#261c38" d="M457.1,417.6l141,5,9.9,45.6c2.5,5.8,1.9,12.5-1.8,17.8l-33.8,49.5c-5.7,8.3-10.5,13.3-21.1,13.3h-30.1c-9.5,0-18.4-4-24.3-11l-35.4-41.8c-4.1-4.9-5.5-11.3-3.7-17.3l-.8-61.2Z"/><path fill="#fe914e" d="M457.1,417.6l141,5,29.2-178.8c1.4-7.9-2.4-15.7-9.4-19.6l-46.7-25.7c-2.7-1.5-5.8-2.4-8.9-2.5l-66.6-2.8c-4.8-.2-9.4,1.3-13.2,4.2l-53.2,41.1c-5.8,4.5-8.4,11.9-6.8,19l34.6,146.8"/></g><g id="pa-head"><g><rect fill="#fcd3b9" x="490.9" y="90" width="73.5" height="134.4"/><path fill="#fcd3b9" d="M557.6,183.3h-66.7V54.4h120.1v75.5c0,29.5-23.9,53.4-53.4,53.4Z"/><path fill="#010d19" d="M564.4,183.3s-38.4,5.6-49.3-26.4c.8,25.4,34.9,32.5,49.3,26.4Z"/><path fill="#010d19" d="M560.4,105.2s2.2,13.4,7,17.3,1.1,1.6.7,2.6c-2.2,5.5-7.8,6.9-7.8,6.9,0,0,6.3,0,9.4-5s1-4.7-.6-6.5c-5.6-6.2-8.8-15.4-8.8-15.4Z"/><ellipse fill="#010d19" cx="543.7" cy="109.1" rx="4.6" ry="8.7"/><ellipse fill="#010d19" cx="579.9" cy="109.1" rx="4.6" ry="8.7"/><path fill="#010d19" d="M546.7,89.9c-.7-.7-2.5-.7-3.4-.7s-2.6.3-3.7.8c-2.7,1.1-5,3.1-6.8,5.4,0,.1-.2.3,0,.4,0,0,.2,0,.2,0,1.4-.5,2.8-1.1,4.2-1.7,2-.8,4.1-1.4,6.1-2.1.6-.2,3.8-.9,3.6-1.9,0-.1,0-.2-.2-.3Z"/><path fill="#010d19" d="M578.4,89.9c.7-.7,2.5-.7,3.4-.7s2.6.3,3.7.8c2.7,1.1,5,3.1,6.8,5.4,0,.1.2.3,0,.4,0,0-.2,0-.2,0-1.4-.5-2.8-1.1-4.2-1.7-2-.8-4.1-1.4-6.1-2.1-.6-.2-3.8-.9-3.6-1.9,0-.1,0-.2.2-.3Z"/><path fill="#e2f2ff" d="M494.1,18.3h0v127.4c0,6.2-5,11.2-11.2,11.2h0c-6.2,0-11.2-5-11.2-11.2V40.8c0-12.4,10-22.4,22.4-22.4Z"/><path fill="#e2f2ff" d="M502.8,73.1s34.3,14.2,61.5-3.5l-3.9,8.1s33,2.6,40.6-16.8c2.8,5.9,12.9,7,12.9,7h0c0-27.2-22.1-49.3-49.3-49.3h-79.4v47.6"/><path fill="#fcd3b9" d="M491.2,97.9h3.4v18.6h-3.4c-4.6,0-8.3-3.7-8.3-8.3v-2c0-4.6,3.7-8.3,8.3-8.3Z"/><polygon fill="#e2f2ff" points="564.4 196.2 539.2 224.5 564.4 234.6 564.4 196.2"/><polygon fill="#e2f2ff" points="539.2 224.5 490.9 192.9 486.9 230.7 539.2 224.5"/><path fill="#010d19" d="M564.1,152.8s-10.6.6-14.6-6.2c.4,5.2,6.5,8.7,14.6,6.2Z"/><path fill="#e2f2ff" d="M491.5,19.1c0,3.3-9.2,6-12.5,6s-6-2.7-6-6,2.7-6,6-6,12.5,2.7,12.5,6Z"/><path fill="#e2f2ff" d="M489.8,22.4c-3.3,0-6-9.2-6-12.5s2.7-6,6-6,6,2.7,6,6-2.7,12.5-6,12.5Z"/></g><path fill="#e2f2ff" d="M545.5,141l26.4,9.1v-.4c1.4-5.8-2-11.6-7.7-13.3l-5.1-1.5c-5.4-1.6-11.2,1-13.6,6.1h0Z"/></g><g id="el-planta"><g><g><path fill="#b1db56" d="M696.6,637s-21.8-6.7-14.5,15.8c7.3,22.5,25.4,37.4,41.4,24.5,16.1-12.9-16.3-38.6-26.9-40.3Z"/><path stroke-miterlimit="10" fill="none" stroke="#666" stroke-width="2.2px" d="M697.7,654s27.2,19.2,38.1,52.4"/></g><g><path fill="#b1db56" d="M821.6,594.4s8.1-21.3-14.8-15.5c-22.9,5.9-38.9,23-27,39.8,11.9,16.8,39.5-13.9,41.9-24.4Z"/><path stroke-miterlimit="10" fill="none" stroke="#666" stroke-width="2.2px" d="M799.7,593.4s-31.2,15.1-23.2,70.2"/></g><g><path fill="#b1db56" d="M847.7,689.7s13.1-6,.2-13.6c-12.9-7.5-27.7-6.9-29.9,5.9-2.1,12.9,23.9,11.3,29.7,7.6Z"/><path stroke-miterlimit="10" fill="none" stroke="#666" stroke-width="2.2px" d="M838.3,681.8s-34-15.2-59.2,20.5"/></g><g><path fill="#9cb737" d="M766.7,706.1h16.5c3.3,0,12-17.7,14.3-20.6,7.9-10.1,17.5-19.2,28.7-25.5,9.3-5.2,20.2-7,26.8-16.1,6.2-8.6,7.1-20.2-2.2-26.9-18.7-13.5-40.9-.2-55.1,13.5-10.8,10.4-20,22.7-26,36.6-1.8,4.1-13,39-3,39Z"/><path stroke-miterlimit="10" fill="none" stroke="#f5f5f5" stroke-width="4.4px" d="M824.4,635.3s-35.1,11-50.7,70.9"/></g><g><path fill="#9cb737" d="M770.6,706.1s18.4-88.2-15.4-134.7c-33.8-46.4-76,8.4-47.2,51.8,28.8,43.4,33.4,82.8,33.4,82.8h29.2Z"/><path stroke-miterlimit="10" fill="none" stroke="#f5f5f5" stroke-width="4.4px" d="M756.4,706.1s1.5-62.5-26.5-120.1"/></g><g><polygon fill="#704d2e" points="722.6 706.4 802.7 706.4 791.6 771.4 733.4 771.4 722.6 706.4"/><rect fill="#51331c" x="720.4" y="706.4" width="84.4" height="5.1"/></g></g></g><g id="el-cesto"><g><polygon fill="#704d2e" points="1501.5 715.2 1613.6 715.2 1598.1 766 1516.7 766 1501.5 715.2"/><rect fill="#51331c" x="1498.5" y="715.2" width="118.2" height="5.1"/><polygon fill="#261c38" points="1507.6 715.2 1514.8 711.1 1565.3 713.2 1566.7 715.5 1507.6 715.2"/><path fill="#fe914e" d="M1542.1,715.9l22.2,17.5c0,0,.2,0,.3,0h10.4c.1,0,.3,0,.4-.2.8-1,5.4-6.4,10.7-6.1s8.6,5,9.3,6.1.2.2.4.2h7.7c.2,0,.4-.1.4-.3l7.1-17.5c.1-.3,0-.6-.4-.6-21.8-1-44.6-.9-68.1,0-.4,0-.6.6-.3.8Z"/></g></g><g id="el-caja"><rect fill="#704d2e" x="1501.5" y="565.6" width="112.2" height="96.8"/><rect fill="#51331c" x="1501.5" y="565.8" width="23.9" height="96.8"/><polygon fill="#fff" opacity=".1" points="1564.5 565.6 1564.5 592.5 1568.9 588 1572.3 592.5 1576.6 588.2 1579.4 592.5 1582.8 589.1 1586.1 592.5 1586.1 565.6 1564.5 565.6"/><path fill="#cef38a" d="M1542.5,588.3c0-.6.5-1.1,1.1-1.1v-.7c-.6,0-1.1-.5-1.1-1.1s.5-1.1,1.1-1.1v-.7c-.6,0-1.1-.5-1.1-1.1s.5-1.1,1.1-1.1v-.7c-.6,0-1.1-.5-1.1-1.1s.5-1.1,1.1-1.1v-.7h-.7c0,.6-.5,1.1-1.1,1.1s-1.1-.5-1.1-1.1h-.7c0,.6-.5,1.1-1.1,1.1s-1.1-.5-1.1-1.1h-.7c0,.6-.5,1.1-1.1,1.1s-1.1-.5-1.1-1.1h-.7v.7c.6,0,1.1.5,1.1,1.1s-.5,1.1-1.1,1.1v.7c.6,0,1.1.5,1.1,1.1s-.5,1.1-1.1,1.1v.7c.6,0,1.1.5,1.1,1.1s-.5,1.1-1.1,1.1v.7c.6,0,1.1.5,1.1,1.1s-.5,1.1-1.1,1.1v.7h.7c0-.6.5-1.1,1.1-1.1s1.1.5,1.1,1.1h.7c0-.6.5-1.1,1.1-1.1s1.1.5,1.1,1.1h.7c0-.6.5-1.1,1.1-1.1s1.1.5,1.1,1.1h.7v-.7c-.6,0-1.1-.5-1.1-1.1Z"/></g><g id="el-cama"><rect fill="#e2f2ff" x="90.9" y="621.7" width="78.5" height="102.9"/><rect fill="#d6e1e8" x="90.9" y="696.8" width="78.5" height="27.7"/><rect fill="#704d2e" x="76" y="519.1" width="14.9" height="275.7"/><rect fill="#704d2e" x="588.7" y="724.5" width="14.9" height="70.2"/><rect fill="#704d2e" x="337.9" y="477.6" width="14.9" height="508.9" transform="translate(1077.3035 386.6891) rotate(90)"/><path fill="#b1db56" d="M169.4,621.7h441.6c11.7,0,21.2,9.5,21.2,21.2v124.4H169.4v-145.5h0Z"/><rect fill="#9cb737" x="169.4" y="621.7" width="24.9" height="145.5"/><path fill="#d6e1e8" d="M133.5,597.6s-34.6-.4-40.3,15.9c-5.7,16.3,28.4,9.8,45.7,11.4s41.1,5.8,41.6-2.5-14.6-22.6-47-24.9Z"/></g><g id="el-sillon"><path fill="#fcf253" d="M901.4,610h224.8c11.7,0,21.2,9.5,21.2,21.2v124.4h-246v-145.5h0Z"/><path fill="#fcf253" d="M927.9,459.4h114.8c14.7,0,26.6,11.9,26.6,26.6v124.5h-167.9v-124.5c0-14.7,11.9-26.6,26.6-26.6Z"/><rect fill="#e8d73a" x="1011.5" y="673.9" width="115.4" height="81.6"/><path fill="#dbc523" d="M1011.5,624.8h103.5c6.6,0,11.9,5.3,11.9,11.9v37.6h-115.4v-49.5h0Z"/><path fill="#e0bf03" d="M901.3,608.4h115.9c9.5,0,17.3,7.7,17.3,17.3v129.9h-133.2v-147.1h0Z"/><rect fill="#704d2e" x="901.4" y="755.1" width="14.9" height="27.5"/><rect fill="#704d2e" x="1019.6" y="755.1" width="14.9" height="27.5"/><rect fill="#704d2e" x="1132.5" y="755.1" width="14.9" height="27.5"/></g><g id="el-lampara"><rect fill="#1c2728" x="2079" y="333.7" width="7" height="432.3"/><ellipse fill="#1c2728" cx="2082.5" cy="766" rx="39.9" ry="8.7"/><polygon opacity=".4" fill="url(#elDegradado_sin_nombre_21)" points="2037.9 291.3 2009.7 229.5 2155.8 229.5 2133.8 291.3 2037.9 291.3"/><polygon fill="url(#elDegradado_sin_nombre_211)" opacity=".4" points="2146.7 397.6 2184.7 525.1 1988 525.1 2017.6 397.6 2146.7 397.6"/><g><polygon fill="#ffa06c" points="2151.8 398.5 2019.5 398.5 2037.9 291.3 2133.8 291.3 2151.8 398.5"/><rect fill="#db6423" x="2016" y="390.1" width="139.3" height="8.4" transform="translate(4171.3043 788.5551) rotate(-180)"/></g></g><g id="el-cuadro"><rect fill="#704d2e" x="1540" y="229.5" width="256.6" height="184.3"/><rect fill="#e6e6e6" x="1547" y="236.8" width="241" height="169.6"/><rect fill="#b3b3b3" x="1547" y="290.5" width="241" height="27"/><rect fill="gray" x="1547" y="315.2" width="241" height="91.2"/><g><path d="M1597.1,338.9s-33.2,19.1-36.7,27.9-12.7,39.6-12.7,39.6h131.1s-9.8-42.9-15.3-48.8-36.5-17.4-36.5-17.4l-29.8-1.3Z"/><rect fill="#fff" x="1597.1" y="297.2" width="29.8" height="54.6"/><path fill="#fff" d="M1624.2,335h-27.1v-52.4h48.8v30.7c0,12-9.7,21.7-21.7,21.7Z"/><path fill="#333" d="M1626.9,335s-15.6,2.3-20-10.7c.3,10.3,14.2,13.2,20,10.7Z"/><path fill="#333" d="M1625.3,303.3s.9,5.4,2.9,7,.4.7.3,1c-.9,2.2-3.1,2.8-3.1,2.8,0,0,2.6,0,3.8-2s.4-1.9-.2-2.6c-2.3-2.5-3.6-6.2-3.6-6.2Z"/><path fill="#333" d="M1620.4,303.6c0,1.2-.8,0-1.9,0s-1.9,1.2-1.9,0,.8-2.2,1.9-2.2,1.9,1,1.9,2.2Z"/><path fill="#333" d="M1635.1,303.6c0,1.2-.8,0-1.9,0s-1.9,1.2-1.9,0,.8-2.2,1.9-2.2,1.9,1,1.9,2.2Z"/><path fill="#333" d="M1619.7,297.1c-.3-.3-1-.3-1.4-.3s-1,.1-1.5.3c-1.1.5-2,1.3-2.8,2.2,0,0,0,.1,0,.2,0,0,0,0,0,0,.6-.2,1.1-.5,1.7-.7.8-.3,1.7-.6,2.5-.8.2,0,1.5-.4,1.5-.8,0,0,0,0,0-.1Z"/><path fill="#333" d="M1632.6,297.1c.3-.3,1-.3,1.4-.3s1,.1,1.5.3c1.1.5,2,1.3,2.8,2.2,0,0,0,.1,0,.2,0,0,0,0,0,0-.6-.2-1.1-.5-1.7-.7-.8-.3-1.7-.6-2.5-.8-.2,0-1.5-.4-1.5-.8,0,0,0,0,0-.1Z"/><path d="M1598.4,268.1h0v51.7c0,2.5-2,4.6-4.6,4.6h0c-2.5,0-4.6-2-4.6-4.6v-42.6c0-5,4.1-9.1,9.1-9.1Z"/><path d="M1601.9,290.3s13.9,5.8,25-1.4l-1.6,3.3s13.4,1.1,16.5-6.8c1.2,2.4,5.2,2.8,5.2,2.8h0c0-11.1-9-20-20-20h-32.2v19.3"/><path fill="#fff" d="M1597.2,300.4h1.4v7.6h-1.4c-1.9,0-3.4-1.5-3.4-3.4v-.8c0-1.9,1.5-3.4,3.4-3.4Z"/><polygon fill="#e6e6e6" points="1626.9 340.3 1616.7 351.7 1626.9 355.9 1626.9 340.3"/><polygon fill="#e6e6e6" points="1616.7 351.7 1597.1 338.9 1595.4 354.3 1616.7 351.7"/><path fill="#333" d="M1626.8,322.7s-4.3.2-5.9-2.5c.2,2.1,2.6,3.5,5.9,2.5Z"/><path d="M1597.3,268.4c0,1.3-3.7,2.4-5.1,2.4s-2.4-1.1-2.4-2.4,1.1-2.4,2.4-2.4,5.1,1.1,5.1,2.4Z"/><path d="M1596.6,269.7c-1.3,0-2.4-3.7-2.4-5.1s1.1-2.4,2.4-2.4,2.4,1.1,2.4,2.4-1.1,5.1-2.4,5.1Z"/></g><g><path d="M1739,285h0c2.5,0,4.6,2,4.6,4.6v51.7h0c-5,0-9.1-4.1-9.1-9.1v-42.6c0-2.5,2-4.6,4.6-4.6Z" transform="translate(3477.9789 626.1739) rotate(-180)"/><path d="M1746.4,277.5h0c2.5,0,4.6,2,4.6,4.6v51.7h0c-5,0-9.1-4.1-9.1-9.1v-42.6c0-2.5,2-4.6,4.6-4.6Z" transform="translate(3492.7017 611.1952) rotate(-180)"/><path d="M1693.1,287.1h0c2.5,0,4.6,2,4.6,4.6v51.7h0c-5,0-9.1-4.1-9.1-9.1v-42.6c0-2.5,2-4.6,4.6-4.6Z" transform="translate(3386.2435 630.4869) rotate(-180)"/><path d="M1701.8,290.5h0c2.5,0,4.6,2,4.6,4.6v51.7h0c-5,0-9.1-4.1-9.1-9.1v-42.6c0-2.5,2-4.6,4.6-4.6Z" transform="translate(3403.6693 637.3122) rotate(-180)"/><path d="M1710.3,293.5h0c2.5,0,4.6,2,4.6,4.6v51.7h0c-5,0-9.1-4.1-9.1-9.1v-42.6c0-2.5,2-4.6,4.6-4.6Z" transform="translate(3420.5986 643.2279) rotate(-180)"/><path fill="#666" d="M1738.5,338.9s33.2,19.1,36.7,27.9c3.5,8.8,12.7,39.6,12.7,39.6h-131.1s9.8-42.9,15.3-48.8,36.5-17.4,36.5-17.4l29.8-1.3Z"/><rect fill="#fff" x="1708.7" y="297.2" width="29.8" height="54.6" transform="translate(3447.2455 648.9063) rotate(-180)"/><path fill="#fff" d="M1711.5,335h27.1s0-52.4,0-52.4h-48.8s0,30.7,0,30.7c0,12,9.7,21.7,21.7,21.7Z"/><path fill="#333" d="M1708.7,335s15.6,2.3,20-10.7c-.3,10.3-14.2,13.2-20,10.7Z"/><path fill="#333" d="M1710.3,303.3s-.9,5.4-2.9,7-.4.7-.3,1c.9,2.2,3.1,2.8,3.1,2.8,0,0-2.6,0-3.8-2s-.4-1.9.2-2.6c2.3-2.5,3.6-6.2,3.6-6.2Z"/><path fill="#333" d="M1715.2,303.6c0,1.2.8,0,1.9,0s1.9,1.2,1.9,0-.8-2.2-1.9-2.2-1.9,1-1.9,2.2Z"/><path fill="#333" d="M1700.6,303.6c0,1.2.8,0,1.9,0s1.9,1.2,1.9,0-.8-2.2-1.9-2.2-1.9,1-1.9,2.2Z"/><path fill="#333" d="M1715.9,297.1c.3-.3,1-.3,1.4-.3s1,.1,1.5.3c1.1.5,2,1.3,2.8,2.2,0,0,0,.1,0,.2,0,0,0,0,0,0-.6-.2-1.1-.5-1.7-.7-.8-.3-1.7-.6-2.5-.8-.2,0-1.5-.4-1.5-.8,0,0,0,0,0-.1Z"/><path fill="#333" d="M1703,297.1c-.3-.3-1-.3-1.4-.3s-1,.1-1.5.3c-1.1.5-2,1.3-2.8,2.2,0,0,0,.1,0,.2,0,0,0,0,0,0,.6-.2,1.1-.5,1.7-.7.8-.3,1.7-.6,2.5-.8.2,0,1.5-.4,1.5-.8,0,0,0,0,0-.1Z"/><path d="M1741.8,268.1h0c2.5,0,4.6,2,4.6,4.6v51.7h0c-5,0-9.1-4.1-9.1-9.1v-42.6c0-2.5,2-4.6,4.6-4.6Z" transform="translate(3483.6 592.3784) rotate(-180)"/><path d="M1733.7,290.3s-13.9,5.8-25-1.4l1.6,3.3s-13.4,1.1-16.5-6.8c-1.2,2.4-5.2,2.8-5.2,2.8h0c0-11.1,9-20,20-20h32.2v19.3"/><path fill="#fff" d="M1742.4,300.4h1.4v7.6h-1.4c-1.9,0-3.4-1.5-3.4-3.4v-.8c0-1.9,1.5-3.4,3.4-3.4Z" transform="translate(3482.8602 608.3065) rotate(-180)"/><polygon fill="#e6e6e6" points="1708.7 340.3 1718.9 351.7 1708.7 355.9 1708.7 340.3"/><polygon fill="#e6e6e6" points="1718.9 351.7 1738.5 338.9 1740.2 354.3 1718.9 351.7"/><path fill="#333" d="M1708.8,322.7s4.3.2,5.9-2.5c-.2,2.1-2.6,3.5-5.9,2.5Z"/><circle cx="1742" cy="272.6" r="11.3"/></g></g><g id="el-ventana"><rect fill="#c69c6d" x="211.8" y="93.7" width="341.3" height="382.4"/><rect fill="#bed9ea" x="224.6" y="105.2" width="315.7" height="359.5"/><polygon fill="#e2f2ff" points="224.6 105.2 224.6 278.9 540.2 105.2 224.6 105.2"/><rect fill="#f9ee87" x="202" y="93.7" width="360.8" height="51.1"/><rect fill="#fcf253" x="202" y="134.9" width="360.8" height="14.6"/><line stroke-miterlimit="10" stroke="#87867a" fill="none" x1="562.8" y1="93.7" x2="562.8" y2="390.7"/><rect fill="#87867a" x="561.3" y="387.4" width="2.9" height="11.2"/></g><g id="el-silla-a"><path fill="#8b999e" d="M1758.8,459.4h167.9v138.8c0,14.7-11.9,26.6-26.6,26.6h-114.8c-14.7,0-26.6-11.9-26.6-26.6v-138.8h0Z" transform="translate(3685.4596 1084.2065) rotate(-180)"/><path fill="#8b999e" d="M1809.5,622.4c0-1.6,1.3-2.8,2.8-2.8h117.2v-9.6h-231.9c-7.8,0-14.1,6.3-14.1,14.1v50.2h126v-51.8Z"/><path fill="#5e6668" d="M1695.6,624.8h231.1v41.6c0,4.3-3.5,7.9-7.9,7.9h-223.2v-49.5h0Z" transform="translate(3622.2703 1298.9988) rotate(-180)"/><path fill="#344042" d="M1809.5,622.4c0-1.6,1.3-2.8,2.8-2.8h117.3v-11.2h-121.6c-6.4,0-11.6,5.2-11.6,11.6v112.9h13v-110.4Z"/></g><g id="el-silla-rueda"><line stroke-miterlimit="10" fill="none" stroke="#aab8bc" stroke-width="3px" x1="1926.7" y1="613.9" x2="1926.7" y2="749.5"/><line stroke-miterlimit="10" fill="none" stroke="#aab8bc" stroke-width="3px" x1="1994.5" y1="681.7" x2="1858.9" y2="681.7"/><line stroke-miterlimit="10" fill="none" stroke="#aab8bc" stroke-width="3px" x1="1974.6" y1="633.7" x2="1878.7" y2="729.7"/><line stroke-miterlimit="10" fill="none" stroke="#aab8bc" stroke-width="3px" x1="1974.6" y1="729.7" x2="1878.7" y2="633.7"/><path fill="#1c2728" d="M1926.7,608.4c-40.6,0-73.5,32.9-73.5,73.5s32.9,73.5,73.5,73.5,73.5-32.9,73.5-73.5-32.9-73.5-73.5-73.5ZM1926.7,743.1c-33.9,0-61.3-27.4-61.3-61.3s27.4-61.3,61.3-61.3,61.3,27.4,61.3,61.3-27.4,61.3-61.3,61.3Z"/><circle fill="#1c2728" cx="1926.7" cy="681.8" r="6.6"/></g><g id="el-silla-b"><circle fill="#1c2728" cx="1802.3" cy="742.3" r="13"/><circle fill="#1c2728" cx="1689.5" cy="742.3" r="13"/><rect fill="#8b999e" x="1683.5" y="667.6" width="12.1" height="67.3"/><path fill="#5e6668" d="M1658.2,701.3h138.4v14.6c0,4.4-3.6,8-8,8h-130.4v-22.6h0Z" transform="translate(3454.8571 1425.314) rotate(-180)"/></g><g id="el-cama-cuerpo"><rect fill="#e2f2ff" x="90.9" y="621.7" width="78.5" height="102.9"/><rect fill="#d6e1e8" x="90.9" y="696.8" width="78.5" height="27.7"/><path fill="#b1db56" d="M169.4,621.7h441.6c11.7,0,21.2,9.5,21.2,21.2v124.4H169.4v-145.5h0Z"/><rect fill="#9cb737" x="169.4" y="621.7" width="24.9" height="145.5"/><path fill="#d6e1e8" d="M133.5,597.6s-34.6-.4-40.3,15.9c-5.7,16.3,28.4,9.8,45.7,11.4s41.1,5.8,41.6-2.5-14.6-22.6-47-24.9Z"/></g><g id="el-cama-cabecero"><rect fill="#704d2e" x="76" y="519.1" width="14.9" height="275.7"/></g><g id="el-cama-pata"><rect fill="#704d2e" x="588.7" y="724.5" width="14.9" height="70.2"/></g><g id="el-cama-larguero"><rect fill="#704d2e" x="337.9" y="477.6" width="14.9" height="508.9" transform="translate(1077.3035 386.6891) rotate(90)"/></g><g id="el-reloj-cara"><circle fill="#ffe3a4" cx="847.4" cy="366" r="73.2"/><circle fill="#e2f2ff" cx="847.4" cy="366" r="61.4"/><g><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="794" y1="365.9" x2="805.3" y2="365.9"/><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="801.2" y1="339.2" x2="811" y2="344.9"/><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="820.8" y1="319.7" x2="826.5" y2="329.6"/><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="845.9" y1="312.7" x2="845.9" y2="324"/><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="848.8" y1="312.7" x2="848.8" y2="324"/><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="874.2" y1="319.9" x2="868.5" y2="329.7"/><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="893.7" y1="339.5" x2="883.8" y2="345.1"/><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="900.7" y1="366.2" x2="889.4" y2="366.2"/><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="893.5" y1="392.9" x2="883.7" y2="387.2"/><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="873.9" y1="412.4" x2="868.3" y2="402.5"/><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="847.2" y1="419.4" x2="847.2" y2="408.1"/><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="820.5" y1="412.2" x2="826.2" y2="402.4"/><line stroke-miterlimit="10" fill="none" stroke="#010d19" x1="801" y1="392.6" x2="810.9" y2="386.9"/></g></g><g id="el-reloj-min"><rect fill="#010d19" x="845.4" y="332.4" width="3.5" height="35.4" rx="1.7" ry="1.7"/></g><g id="el-reloj-hora"><rect fill="#0e2c44" x="850.9" y="347.2" width="3.3" height="22.4" rx="1.6" ry="1.6" transform="translate(1340.1951 1144.1793) rotate(-144.6214)"/></g><g id="el-reloj-eje"><circle fill="#e2f2ff" stroke="#0e2c44" stroke-miterlimit="10" cx="847.4" cy="366" r="3"/></g></defs>
+</svg>
+<script>
+/* alenda · motor de animación de las píldoras
+   Figuras articuladas (hombro, codo, cuello, cadera, rodilla, tobillo) con cinemática inversa para mantener los pies en el suelo,
+   ciclo de paso ligado a la distancia recorrida, respiración y parpadeo. Cada escena es una lista de capas con fotogramas clave. */
+const ANIM=(()=>{
+const FL=470,PS=.4,FS=.85,BG='#F4EFE7';
+/* ---------- matrices 2D ---------- */
+const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+const T=(x,y)=>[1,0,0,1,x,y],S=(x,y=x)=>[x,0,0,y,0,0];
+const R=(d,cx=0,cy=0)=>{const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [c,s,-s,c,cx-c*cx+s*cy,cy-s*cx-c*cy]};
+const M=(...m)=>m.reduce(mul);
+const ap=(m,p)=>[m[0]*p[0]+m[2]*p[1]+m[4],m[1]*p[0]+m[3]*p[1]+m[5]];
+const rv=(d,v)=>{const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [v[0]*c-v[1]*s,v[0]*s+v[1]*c]};
+const str=m=>`matrix(${m.map(v=>+v.toFixed(3)).join(' ')})`;
+const DEG=180/Math.PI,an=v=>Math.atan2(v[1],v[0])*DEG,sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],len=v=>Math.hypot(v[0],v[1]);
+const nd=a=>((a+540)%360)-180;
+/* ---------- curvas ---------- */
+const EZ={lin:u=>u,io:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,s:u=>-(Math.cos(Math.PI*u)-1)/2,o:u=>1-Math.pow(1-u,3),i:u=>u*u*u,
+ back:u=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2)},step:u=>u<1?0:1};
+/* interpola fotogramas clave [[t,{...},curva]] → objeto de parámetros en t */
+function kfAt(kf,t,def={}){if(!kf||!kf.length)return {...def};
+ const ks=[];let acc={...def};for(const k of kf){acc={...acc,...k[1]};ks.push([k[0],acc,k[2]||'io'])}
+ if(t<=ks[0][0])return {...ks[0][1]};
+ for(let i=1;i<ks.length;i++){if(t<=ks[i][0]){const [t0,a]=ks[i-1],[t1,b,e]=ks[i];const u=EZ[e]((t-t0)/(t1-t0||1));const o={};
+  for(const k in b){const va=a[k]??b[k],vb=b[k];o[k]=typeof vb==='number'&&typeof va==='number'?va+(vb-va)*u:(u<1?va:vb)}return o}}
+ return {...ks[ks.length-1][1]}}
+/* ---------- figuras ---------- */
+const RIG={
+ cg:{order:['bB1','bB2','lBf','lBt','lBs','lFf','lFt','lFs','torso','bF1','bF2','head'],skin:'#f1b3a8',
+  J:{hipF:[500,462],kneeF:[493,729],ankF:[467,953],hipB:[578,462],kneeB:[651,728],ankB:[661,953],shF:[449,262],elF:[363,372],shB:[590,245],elB:[653,368],neck:[530,212],pel:[540,462]}},
+ pa:{order:['bB1','bB2','lBf','lBt','lBs','lFf','lFt','lFs','torso','bF1','bF2','head'],skin:'#fcd3b9',
+  J:{hipF:[500,462],kneeF:[493,729],ankF:[465,962],hipB:[575,458],kneeB:[651,729],ankB:[662,962],shF:[442,264],elF:[357,373],shB:[605,254],elB:[659,381],neck:[527,212],pel:[540,462]}}};
+const STRIDE=170,LIFT=55;
+function ik(H,A,H0,K0,A0){const v1=sub(K0,H0),v2=sub(A0,K0),L1=len(v1),L2=len(v2);
+ const d=Math.min(len(sub(A,H)),L1+L2-.5),b=an(sub(A,H))/DEG,al=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
+ const c=[b+al,b-al].map(a=>[H[0]+L1*Math.cos(a),H[1]+L1*Math.sin(a)]),K=c[0][0]>c[1][0]?c[0]:c[1];
+ return [nd(an(sub(K,H))-an(v1)),nd(an(sub(A,K))-an(v2))]}
+/* pose de una figura en t → lista de [pieza, matriz]; p = parámetros interpolados */
+function pose(kind,p,t,seed){const {J}=RIG[kind],fx=p.fx??1;
+ // ciclo de paso ligado a la distancia recorrida
+ const w=p.w||0,D=(p.x*(fx>=0?1:-1))/PS+(p.ph||0)*2*STRIDE,ph=((D/(2*STRIDE))%1+1)%1;
+ const gait=f=>{const q=(f%1+1)%1;if(q<.5)return [STRIDE/2-STRIDE*(q/.5),0];const u=(q-.5)/.5;return [-STRIDE/2+STRIDE*EZ.s(u),-LIFT*Math.sin(Math.PI*u)]};
+ const gF=gait(ph),gB=gait(ph+.5);
+ const br=Math.sin(t*1.9+seed)*2.2,idleH=Math.sin(t*1.05+seed*2)*1.6;
+ const hx=(p.hx||0),hy=(p.hy||0)+br*(1-w)+w*(7*Math.cos(4*Math.PI*ph)-5),lean=(p.lean||0)+w*3;
+ const pel=J.pel,P=[(pel[0]+hx-540)*PS*fx,(pel[1]+hy-1042)*PS];
+ const root=M(T(p.x,FL+(p.y||0)),T(P[0],P[1]),R(p.rot||0),T(-P[0],-P[1]),S(fx*PS,PS),T(-540,-1042));
+ const body=M(T(hx,hy),R(lean,pel[0],pel[1])),up=mul(root,body);
+ const sw=w*16*Math.sin(2*Math.PI*ph);
+ const out={torso:up,head:mul(up,R((p.hd||0)+idleH,...J.neck))};
+ const arm=(s,e,sh,el)=>{const u=mul(up,R(s,...sh));return [u,mul(u,R(e,...el))]};
+ [out.bF1,out.bF2]=arm((p.sF||0)-sw,p.eF||0,J.shF,J.elF);[out.bB1,out.bB2]=arm((p.sB||0)+sw,p.eB||0,J.shB,J.elB);
+ for(const L of ['F','B']){const H0=J['hip'+L],K0=J['knee'+L],A0=J['ank'+L],Hw=ap(body,H0);let th,shW;
+  if(p.fk){th=p['t'+L]||0;shW=th+(p['k'+L]||0)}
+  else{const g=L==='F'?gF:gB;const At=[A0[0]+(p['a'+L+'x']||0)+w*g[0],A0[1]+(p['a'+L+'y']||0)+w*g[1]];[th,shW]=ik(Hw,At,H0,K0,A0)}
+  const Kw=add(Hw,rv(th,sub(K0,H0))),Aw=add(Kw,rv(shW,sub(A0,K0)));
+  out['l'+L+'t']=M(root,T(...Hw),R(th),T(-H0[0],-H0[1]));out['l'+L+'s']=M(root,T(...Kw),R(shW),T(-K0[0],-K0[1]));
+  out['l'+L+'f']=M(root,T(...Aw),R(p['f'+L]||0),T(-A0[0],-A0[1]))}
+ const blink=((t+seed*1.7)%3.6)<.13;
+ return {m:out,blink}}
+/* ---------- capas ---------- */
+let uid=0;
+/* figura: kind 'cg' (cuidadora) o 'pa' (paciente); kf = fotogramas clave */
+const fig=(kind,kf,opt={})=>({type:'fig',kind,kf,op:opt.op,seed:opt.seed??(kind==='cg'?.3:1.9),hold:opt.hold});
+/* objeto con transformación animada: markup estático + fotogramas {x,y,r,s,o,cx,cy} */
+const obj=(html,kf,opt={})=>({type:'obj',html,kf,cx:opt.cx||0,cy:opt.cy||0});
+const raw=html=>({type:'raw',html});
+const fn=f=>({type:'fn',f});
+function nodes(L,t,key){const k=key;
+ if(L.type==='raw')return [{k,tr:null,html:L.html}];
+ if(L.type==='fn')return [{k,html:L.f(t),dyn:1}];
+ if(L.type==='obj'){const p=kfAt(L.kf,t,{x:0,y:0,r:0,s:1,o:1});return [{k,tr:str(M(T(p.x,p.y),R(p.r,L.cx,L.cy),T(L.cx,L.cy),S(p.sx??p.s,p.sy??p.s),T(-L.cx,-L.cy))),op:p.o,html:L.html}]}
+ const p=kfAt(L.kf,t,{x:500,fx:1});const {m,blink}=pose(L.kind,p,t,L.seed),rig=RIG[L.kind];const op=L.op?kfAt(L.op,t,{o:1}).o:1;
+ const list=rig.order.map(n=>({k:k+n,tr:str(m[n]),html:`<use href="#${L.kind}-${n}"/>`}));
+ const lid=`<ellipse cx="543.7" cy="109.1" rx="6.5" ry="10.5" fill="${rig.skin}"/><ellipse cx="579.9" cy="109.1" rx="6.5" ry="10.5" fill="${rig.skin}"/><path d="M538 111h12M574 111h12" stroke="#010d19" stroke-width="3" stroke-linecap="round"/>`;
+ list.push({k:k+'lid',tr:str(m.head),op:blink?1:0,html:lid});
+ if(L.hold){const h=kfAt(L.hold,t,{o:0});const hm=mul(m.bB2,T(h.hx??800,h.hy??470));list.splice(list.findIndex(n=>n.k===k+'torso')+1,0,{k:k+'held',tr:str(hm),op:h.o,html:`<g transform="scale(${h.s??1.8}) translate(-1557,-614)"><use href="#el-caja"/></g>`})}
+ return [{k:k+'grp',group:list,op}]}
+function sceneNodes(def,t){const out=[];def.items.forEach((L,i)=>out.push(...nodes(L,t,'n'+i+'-')));return out}
+const attrs=n=>`${n.tr?` transform="${n.tr}"`:''}${n.op!=null&&n.op!==1?` opacity="${+(+n.op).toFixed(3)}"`:''}`;
+function markup(def,t,live){const ns=sceneNodes(def,t);
+ const one=n=>n.group?`<g data-k="${n.k}"${attrs(n)}>${n.group.map(one).join('')}</g>`:`<g data-k="${n.k}"${attrs(n)}>${n.html}</g>`;
+ return ns.map(one).join('')+(live?`<rect data-k="fade" width="1000" height="560" fill="${BG}" opacity="0"/>`:'')}
+/* reproductor: anima un <svg> en bucle; devuelve stop() */
+function play(svg,def,{startAt=0}={}){svg.innerHTML=markup(def,startAt,1);const els={};svg.querySelectorAll('[data-k]').forEach(e=>els[e.dataset.k]=e);
+ let raf=0,t0=performance.now()-startAt*1000,alive=true;
+ const step=now=>{if(!alive)return;const t=((now-t0)/1000)%def.dur;
+  const apply=n=>{const e=els[n.k];if(!e)return;if(n.dyn){e.innerHTML=n.html;return}if(n.tr)e.setAttribute('transform',n.tr);e.setAttribute('opacity',n.op==null?1:+(+n.op).toFixed(3));if(n.group)n.group.forEach(apply)};
+  sceneNodes(def,t).forEach(apply);
+  const f=Math.max(0,1-Math.min(t/.35,(def.dur-t)/.35));els.fade.setAttribute('opacity',f.toFixed(3));raf=requestAnimationFrame(step)};
+ raf=requestAnimationFrame(step);return ()=>{alive=false;cancelAnimationFrame(raf)}}
+const still=(def,t=def.cover??def.dur*.5)=>markup(def,t,0);
+
+/* ---------- decorado ---------- */
+const EL={cama:[76,751],sillon:[901,751],silla:[1658,751],planta:[720,771],lampara:[1988,775],cesto:[1498,766]};
+const place=(id,x,s=FS,y=FL)=>{const [sx,b]=EL[id];return M(T(x,y),S(s),T(-sx,-b))};
+const el=(id,x,s=FS)=>`<g transform="${str(place(id,x,s))}"><use href="#el-${id}"/></g>`;
+const wall=(id,x,y,s=.6)=>{const o={cuadro:[1540,229],ventana:[202,94]}[id];return `<g transform="translate(${x},${y}) scale(${s}) translate(${-o[0]},${-o[1]})"><use href="#el-${id}"/></g>`};
+const room=(c='')=>raw(`<rect width="1000" height="${FL}" fill="${BG}"/><rect y="${FL}" width="1000" height="90" fill="#DED7C5"/><rect y="${FL-7}" width="1000" height="7" fill="#E9E1D2"/>${c}`);
+/* cama que sube y baja: kf {x, up} */
+const bed=(kf,s=FS)=>fn(t=>{const p=kfAt(kf,t,{x:0,up:0}),k=(a,b)=>`<g transform="${str(M(T(p.x,FL-p.up),S(s),T(-76,-751)))}">${a}</g>`,y0=FL+(795-751)*s;
+ const post=(sx,top)=>{const x=p.x+(sx-76)*s,yt=FL-p.up+(top-751)*s;return `<rect x="${x.toFixed(1)}" y="${yt.toFixed(1)}" width="${(14.9*s).toFixed(1)}" height="${(y0-yt).toFixed(1)}" fill="#704d2e"/>`};
+ return post(76,519.1)+post(588.7,724.5)+k('<use href="#el-cama-larguero"/><use href="#el-cama-cuerpo"/>')});
+/* silla de ruedas que rueda: kf {x, lock} — mira a la izquierda */
+const chair=(kf,s=FS)=>fn(t=>{const p=kfAt(kf,t,{x:0,lock:0}),a=-((p.x)/(73.5*s))*DEG;const m=place('silla',p.x,s);
+ return `<g transform="${str(m)}"><use href="#el-silla-a"/><g transform="rotate(${a.toFixed(1)} 1926.7 681.8)"><use href="#el-silla-rueda"/></g><use href="#el-silla-b"/></g>`+
+ (p.lock>0?`<g transform="translate(${(p.x+(1926.7-1658)*s).toFixed(1)},${(FL-(751-681.8)*s).toFixed(1)}) scale(${(.4+.6*p.lock).toFixed(2)})" opacity="${p.lock.toFixed(2)}"><circle r="22" fill="#EB1763"/><rect x="-9" y="-2" width="18" height="13" rx="3" fill="#fff"/><path d="M-5.5 -2 v-4.5 a5.5 5.5 0 0 1 11 0 v4.5" fill="none" stroke="#fff" stroke-width="3"/></g>`:'')});
+const clock=(x,y,s=.62)=>fn(t=>`<g transform="translate(${x},${y}) scale(${s}) translate(-847.4,-366)"><use href="#el-reloj-cara"/><g transform="rotate(${(t*30)%360} 847.4 366)"><use href="#el-reloj-hora"/></g><g transform="rotate(${(t*120)%360} 847.4 366)"><use href="#el-reloj-min"/></g><use href="#el-reloj-eje"/></g>`);
+const font='font-family="Host Grotesk,system-ui,sans-serif"';
+const bubbleSvg=(w,h,inner,tail)=>`<rect x="${-w/2}" y="${-h}" width="${w}" height="${h}" rx="${h/2}" fill="#fff"/><path d="M${tail*w*.22-12} -3 l${tail*-14} 22 l${tail*34} -22z" fill="#fff"/><g transform="translate(${-w/2},${-h})">${inner}</g>`;
+const text=(x,y,s,c='#1D1D1B',sz=30)=>`<text x="${x}" y="${y}" ${font} font-size="${sz}" font-weight="500" fill="${c}" text-anchor="middle">${s}</text>`;
+/* bocadillo que aparece con rebote; x,y = base del bocadillo; tail 1 = cola a la derecha, -1 izquierda */
+const bubble=(x,y,w,h,inner,t0,t1,tail=1)=>obj(bubbleSvg(w,h,inner,tail),[[0,{x,y,s:0,o:0}],[t0,{s:0,o:0}],[t0+.35,{s:1,o:1},'back'],[t1,{s:1,o:1}],[t1+.25,{s:.6,o:0}]]);
+/* texto que aparece en secuencia dentro del bocadillo */
+const heart=(x,y,s,c,t0,d=2.6)=>obj(`<path d="M0 18 C-30 -4 -26 -26 -12 -26 C-4 -26 0 -18 0 -14 C0 -18 4 -26 12 -26 C26 -26 30 -4 0 18Z" fill="${c}"/>`,[[0,{x,y,s:0,o:0}],[t0,{s:0,o:0,y}],[t0+.4,{s,o:1},'back'],[t0+d,{y:y-120,o:0,x:x+(Math.sin(x)*30)},'s']]);
+const badge=(x,y,html,t0,t1)=>obj(html,[[0,{x,y,s:0,o:0}],[t0,{s:0,o:0}],[t0+.4,{s:1,o:1},'back'],[t1,{s:1,o:1}],[t1+.3,{s:0,o:0}]]);
+const CHECK=`<circle r="26" fill="#88AD23"/><path d="M-12 1 l8 8 l16 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const PAUSE=`<rect x="-44" y="-30" width="88" height="60" rx="30" fill="#EB1763"/><rect x="-14" y="-15" width="9" height="30" rx="3" fill="#fff"/><rect x="6" y="-15" width="9" height="30" rx="3" fill="#fff"/>`;
+const arrowUp=c=>`<path d="M0 26 V-18 M-14 -4 L0 -20 L14 -4" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ---------- posturas ---------- */
+/* sentado con los pies en el suelo (IK): asiento a la altura seatY */
+const sitHy=seatY=>(seatY-FL)/PS+532;
+const SIT=(seatY,o={})=>({hx:-205,hy:sitHy(seatY),lean:-2,sF:-14,eF:-34,sB:28,eB:-6,...o});
+const STAND={hx:0,hy:0,lean:0,sF:0,eF:0,sB:0,eB:0};
+/* sentado con piernas en ángulo (FK) — para camas que se mueven o al incorporarse */
+const SITFK={fk:1,tF:-86,kF:86,tB:-80,kB:80,fF:0,fB:0,hx:0,hy:0,lean:-2,sF:-14,eF:-34,sB:28,eB:-6};
+/* x de la figura para que la pelvis quede sobre px (sentado IK) */
+const sitX=(px,fx=1)=>px+205*PS*fx;
+
+/* posición en escena de un punto local de una pieza (p. ej. la mano) para una pose dada */
+const at=(kind,p,part,local)=>ap(pose(kind,{x:500,fx:1,...p},0,0).m[part],local);
+return {at,FL,PS,FS,EZ,kfAt,fig,obj,raw,fn,room,el,wall,bed,chair,clock,bubble,text,heart,badge,CHECK,PAUSE,arrowUp,SIT,STAND,SITFK,sitX,sitHy,place,str,M,T,S,R,play,still,markup}})();
+
+/* Escenas de las píldoras con el motor ANIM. Cada escena: {dur, cover, items:[capas en orden de dibujo]} */
+const SCN2=(()=>{
+const A=ANIM,{fig,obj,room,el,wall,bed,chair,clock,bubble,text,heart,badge,CHECK,PAUSE,arrowUp,SIT,STAND,SITFK,sitX,FL,PS,FS}=A;
+const K=(t,p,e)=>[t,p,e];
+const dot=(x,y,t0,t1)=>obj(`<circle r="8" fill="#1D1D1B"/>`,[[0,{x,y,o:0,s:.4}],[t0,{o:0,s:.4}],[t0+.25,{o:1,s:1},'back'],[t1,{o:1,s:1}],[t1+.2,{o:0}]]);
+const dots=(cx,cy,t0,t1)=>[0,1,2].map(i=>dot(cx+(i-1)*24,cy,t0+i*.28,t1));
+const num=(x,y,n,t0,t1)=>obj(text(0,11,n,'#1D1D1B',32),[[0,{x,y,o:0,s:.3}],[t0,{o:0,s:.3}],[t0+.3,{o:1,s:1},'back'],[t1,{o:1,s:1}],[t1+.2,{o:0}]]);
+const feetMark=(x,t0,t1,w=40)=>obj(`<ellipse rx="${w}" ry="9" fill="#88AD23"/>`,[[0,{x,y:FL+12,o:0,sx:.3,sy:1}],[t0,{o:0,sx:.3}],[t0+.4,{o:.9,sx:1},'back'],[t1,{o:.9,sx:1}],[t1+.3,{o:0}]]);
+/* seats */
+const BED_X=40,BED_TOP=FL-(751-621.7)*FS,ARM_SEAT=FL-(751-608.4)*FS,CH_SEAT=FL-(751-610)*FS;
+
+const S={};
+/* ================= Hazle partícipe ================= */
+S['hazle-participe']=[
+/* 1 Explícale antes qué vais a hacer — sin prisas y mirándole */
+{dur:7,cover:3.4,items:[room(A.wall('cuadro',60,46)+el('planta',858)),A.raw(el('sillon',110)),
+ fig('pa',[K(0,{x:sitX(170),...SIT(ARM_SEAT),hd:2}),K(2.8,{hd:2}),K(3.2,{hd:9}),K(3.6,{hd:1}),K(4.0,{hd:8}),K(4.5,{hd:2})]),
+ fig('cg',[K(0,{x:640,fx:-1,lean:4,hd:-3,sF:0,eF:0}),K(1.2,{sF:-35,eF:-55,hd:-6}),K(1.9,{sF:-20,eF:-40}),K(2.6,{sF:-38,eF:-60,hd:-3}),K(3.4,{sF:-18,eF:-35}),K(4.4,{sF:-30,eF:-50,hd:-7}),K(5.6,{sF:0,eF:0,hd:-3})]),
+ bubble(520,96,150,58,'',.9,5.6,1),...dots(520,67,1.2,5.6)]},
+/* 2 Dile cómo puede ayudar — «apoya las manos en la cama y empuja» */
+{dur:7.5,cover:4.3,items:[room(A.wall('ventana',600,30,.52)),bed([K(0,{x:BED_X})]),
+ fig('pa',[K(0,{x:sitX(420),...SIT(BED_TOP)}),K(1.6,{sF:-2,eF:0,sB:40,eB:0}),K(2.8,{lean:6}),K(3.5,{lean:28,hx:-200,hy:SIT(BED_TOP).hy-30,sF:4,sB:44},'io'),K(4.5,{...STAND,lean:9,hx:12},'io'),K(5.2,{lean:0,hx:0}),K(7,{})]),
+ fig('cg',[K(0,{x:780,fx:-1,lean:3,sF:0,eF:0}),K(.9,{sF:-30,eF:-50,hd:-5}),K(2.4,{sF:-10,eF:-20,hd:-3}),K(3.4,{sB:-25,eB:-10,lean:7}),K(4.6,{sB:-10,eB:0,lean:3}),K(6,{sB:0})]),
+ bubble(590,112,360,62,text(180,42,'¡Manos en la cama y empuja!','#1D1D1B',27),.6,3.6,1),
+ obj(arrowUp('#EB1763'),[[0,{x:380,y:300,r:180,o:0}],[1.7,{o:0,y:290}],[2.1,{o:1,y:300}],[2.5,{y:312}],[2.9,{y:300}],[3.3,{o:1,y:312}],[3.6,{o:0}]])]},
+/* 3 Usa siempre las mismas palabras */
+{dur:7,cover:2.9,items:[room(A.wall('cuadro',640,46)),clock(860,90),bed([K(0,{x:BED_X})]),
+ fig('pa',[K(0,{x:sitX(400),...SIT(BED_TOP)}),K(1.3,{hd:6}),K(1.6,{hd:1}),K(2.1,{hd:6}),K(2.4,{hd:1}),K(2.9,{hd:7}),K(3.3,{hd:1}),K(3.9,{lean:16,sF:-4,eF:-6}),K(4.8,{lean:-2,sF:-14,eF:-34})]),
+ fig('cg',[K(0,{x:760,fx:-1,lean:3}),K(1.1,{sF:-40,eF:-60}),K(1.4,{sF:-22,eF:-40}),K(1.9,{sF:-42,eF:-62}),K(2.2,{sF:-22,eF:-40}),K(2.7,{sF:-44,eF:-64}),K(3.1,{sF:-20,eF:-38}),K(4.4,{sF:0,eF:0})]),
+ bubble(600,110,190,62,'',.8,4.4,1),num(548,79,'1',1.1,4.4),num(600,79,'2',1.9,4.4),num(652,79,'3',2.7,4.4)]},
+/* 4 Dale tiempo para responder */
+{dur:9,cover:5.4,items:[room(),clock(500,108,.8),A.raw(el('sillon',110)),
+ fig('pa',[K(0,{x:sitX(170),...SIT(ARM_SEAT)}),K(1.4,{lean:2}),K(2.4,{lean:24,sF:-6,eF:-10,sB:44},'io'),K(3.4,{lean:26,hx:-150,hy:150}),K(4.4,{lean:22,hx:-140,hy:140}),K(5.8,{...STAND,lean:7,hx:10},'io'),K(6.6,{lean:0,hx:0}),K(8.6,{})]),
+ fig('cg',[K(0,{x:700,fx:-1,lean:2,hd:-2}),K(2.4,{hd:-5,sF:-6}),K(4,{hd:-2}),K(6.4,{hd:-6,sB:-18,eB:-10}),K(7.6,{sB:0,eB:0,hd:-3})])]},
+/* 5 Ayuda solo en lo que no pueda hacer */
+{dur:8,cover:3.6,items:[room(A.wall('cuadro',620,46)+el('lampara',890,.7)),
+ fig('cg',[K(0,{x:60,w:1,sB:-26,eB:-14,lean:3}),K(8,{x:600},'lin')]),
+ fig('pa',[K(0,{x:200,w:1,lean:7,sF:-4,hd:4}),K(8,{x:740},'lin')])]},
+/* 6 Los dos salís ganando */
+{dur:6,cover:2.4,items:[room(el('planta',70)+A.wall('ventana',740,30,.5)),
+ fig('cg',[K(0,{x:360}),K(1.2,{x:390,sB:-70,eB:-30,lean:5},'io'),K(1.45,{sB:-66,eB:-34}),K(3.2,{sB:-68,eB:-32}),K(4.2,{x:370,sB:0,eB:0,lean:0})]),
+ fig('pa',[K(0,{x:640,fx:-1}),K(1.2,{x:608,sB:-78,eB:-32,lean:5},'io'),K(1.45,{sB:-74,eB:-35}),K(3.2,{sB:-76,eB:-33}),K(4.2,{x:630,sB:0,eB:0,lean:0})]),
+ heart(499,60,1.2,'#EB1763',1.5),heart(455,95,.8,'#9B55D6',1.9),heart(545,100,.9,'#88AD23',2.3)]}
+];
+/* ================= Cuida tu espalda ================= */
+const SQ={hx:-85,hy:200,lean:18,sB:-15,eB:15,sF:-30,eF:-20};
+const handSq=A.at('cg',SQ,'bB2',[800,470]),boxX=360+handSq[0]-500,boxY=handSq[1];
+const table=(x,top)=>A.raw(`<rect x="${x-44}" y="${top}" width="170" height="12" rx="3" fill="#704d2e"/><rect x="${x-34}" y="${top+12}" width="12" height="${FL+6-top-12}" fill="#51331c"/><rect x="${x+104}" y="${top+12}" width="12" height="${FL+6-top-12}" fill="#51331c"/>`);
+const boxOn=(x,y,kf)=>obj(`<g transform="scale(.72) translate(-1557,-614)"><use href="#el-caja"/></g>`,kf.map(k=>[k[0],{x,y,...k[1]},k[2]]));
+S['cuida-tu-espalda']=[
+/* 1 Colócate cerca, pies separados y uno adelantado */
+{dur:7,cover:4.8,items:[room(A.wall('ventana',600,30,.52)),bed([K(0,{x:BED_X-20})]),
+ fig('pa',[K(0,{x:sitX(400),...SIT(BED_TOP)})]),
+ fig('cg',[K(0,{x:1060,fx:-1,w:1}),K(3.4,{x:660,w:1},'o'),K(3.8,{w:0}),K(4.4,{aFx:50,aBx:-35,lean:3},'io')]),
+ feetMark(600,4.6,6.6,34),feetMark(698,4.7,6.6,34)]},
+/* 2 Espalda recta, rodillas dobladas */
+{dur:7.5,cover:2.9,items:[room(A.wall('cuadro',60,46)+el('planta',870)),table(boxX,boxY+34),
+ boxOn(boxX,boxY,[K(0,{o:1}),K(2.75,{o:1}),K(2.8,{o:0},'lin'),K(7.2,{o:0}),K(7.3,{o:1},'lin')]),
+ fig('cg',[K(0,{x:360}),K(.8,{}),K(2.3,{...SQ},'io'),K(3.0,{}),K(4.4,{...STAND,sB:-6,eB:-26},'io'),K(6.8,{})],{hold:[[0,{o:0,hx:800,hy:470,s:1.8}],[2.75,{o:0}],[2.8,{o:1},'lin'],[7.2,{o:1}],[7.3,{o:0},'lin']]}),
+ badge(720,130,CHECK,2.2,5.6)]},
+/* 3 Si tienes que girar, mueve los pies */
+{dur:7,cover:2.25,items:[room(A.wall('ventana',620,30,.52)),A.chair([K(0,{x:40})]),
+ fig('cg',[K(0,{x:470,sB:-6,eB:-26}),K(1.3,{}),K(1.6,{aFy:-28,aFx:-20}),K(1.95,{aFy:0,aFx:0,fx:1}),K(2.3,{fx:-1,aBy:-26},'io'),K(2.6,{aBy:0}),K(3.2,{}),K(4.8,{x:330,w:1},'io'),K(5.2,{w:0})],{hold:[[0,{o:1,hx:800,hy:470,s:1.8}]]}),
+ obj(`<path d="M-90 0 A90 22 0 1 0 90 0" fill="none" stroke="#EB1763" stroke-width="6" stroke-dasharray="12 10"/><path d="M78 -16 L94 2 L72 8" fill="none" stroke="#EB1763" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,[[0,{x:470,y:FL+20,o:0}],[1.2,{o:0}],[1.5,{o:1}],[2.9,{o:1}],[3.3,{o:0}]])]},
+/* 4 La cama a la altura de tu cadera */
+{dur:7,cover:3.9,items:[room(A.wall('cuadro',640,40)),bed([K(0,{x:BED_X,up:0}),K(1.2,{up:0}),K(3.6,{up:122}),K(6.2,{up:122}),K(6.9,{up:0})]),
+ obj(`<line x1="0" y1="0" x2="900" y2="0" stroke="#EB1763" stroke-width="5" stroke-dasharray="14 10"/>`,[[0,{x:40,y:FL-(1042-462)*PS,o:0}],[.6,{o:0}],[1.1,{o:1}],[5.8,{o:1}],[6.3,{o:0}]]),
+ obj(arrowUp('#EB1763'),[[0,{x:620,y:330,o:0}],[1.2,{o:0}],[1.5,{o:1}],[2.4,{y:300}],[3.3,{y:330,o:1}],[3.6,{o:0}]]),
+ fig('cg',[K(0,{x:800,fx:-1}),K(1,{sF:-70,eF:-20,hd:4}),K(3.8,{sF:-60,eF:-10}),K(4.6,{sF:0,eF:0,hd:0})])]},
+/* 5 Si el esfuerzo es demasiado, para */
+{dur:8,cover:4.6,items:[room(A.wall('cuadro',620,40)),
+ fig('cg',[K(0,{x:300}),K(.9,{sF:52,eF:-80,lean:-5,hd:10,hy:8}),K(3,{}),K(4.2,{sF:0,eF:0,lean:0,hd:0,hy:0}),K(4.8,{sB:-50,eB:-10,hd:-3}),K(6.6,{sB:0,eB:0})]),
+ badge(300,52,PAUSE,1.0,4.2),
+ A.chair([K(0,{x:1050}),K(2.6,{x:1050}),K(4.6,{x:500},'o')])]}
+];
+/* ================= Transferencias cama - silla ================= */
+const PUSH={sB:-18,eB:-4,sF:-82,eF:-16,lean:6};
+const handPush=A.at('cg',PUSH,'bB2',[790,445]);/* mano a la derecha (+x) del centro */
+const pushOff=(handPush[0]-500);/* distancia mano-centro en escena */
+const handleX=(1925-1658)*FS;/* empuñadura respecto al borde izquierdo de la silla */
+S['transferencias-cama-silla']=[
+/* 1 Prepara la silla: junto a la cama, con frenos */
+{dur:7.5,cover:4.6,items:[room(A.wall('ventana',150,30,.5)),bed([K(0,{x:BED_X-20})]),
+ A.chair([K(0,{x:880}),K(3.8,{x:440},'io'),K(7.5,{x:440})]),
+ fig('cg',[K(0,{x:880+handleX+pushOff,fx:-1,w:1,...PUSH}),K(3.8,{x:440+handleX+pushOff,w:1},'io'),K(4.1,{w:0}),K(4.9,{...STAND}),K(5.8,{x:440+handleX+pushOff+70,w:1},'io'),K(6.1,{w:0})]),
+ obj(`<circle r="22" fill="#EB1763"/><rect x="-9" y="-2" width="18" height="13" rx="3" fill="#fff"/><path d="M-5.5 -2 v-4.5 a5.5 5.5 0 0 1 11 0 v4.5" fill="none" stroke="#fff" stroke-width="3"/>`,[[0,{x:440+(1926.7-1658)*FS,y:FL-(751-681.8)*FS,o:0,s:.3}],[4.0,{o:0,s:.3}],[4.4,{o:1,s:1},'back'],[7,{o:1}],[7.3,{o:0}]])]},
+/* 2 Siéntale en el borde de la cama */
+{dur:8.5,cover:4.2,items:[room(A.wall('cuadro',640,40)),bed([K(0,{x:BED_X-20})]),
+ fig('pa',[K(0,{x:300,y:BED_TOP-FL+232-26,rot:-92,fk:1,tF:24,kF:-4,tB:28,kB:-4,fF:0,fB:0,hd:-6,sF:-8,eF:-10,sB:16,eB:-8}),K(1.8,{}),K(4.4,{x:420,y:BED_TOP-FL+232-20,rot:0,...SITFK},'io'),K(8,{})]),
+ fig("cg",[K(0,{x:640,fx:-1}),K(1,{lean:18,hx:-20,hy:40,sF:-80,eF:-10,sB:-40,eB:-10}),K(3.4,{lean:14}),K(4.6,{x:700,...STAND,w:1},"io"),K(4.9,{w:0})])]},
+/* 3 Pies bien apoyados */
+{dur:7.5,cover:4.9,items:[room(A.wall('ventana',620,30,.52)),bed([K(0,{x:BED_X-20,up:70}),K(1.2,{up:70}),K(3.8,{up:0}),K(7,{up:0}),K(7.4,{up:70})]),
+ fig('pa',[K(0,{x:400,y:103-70,...SITFK,tF:-80,kF:70,tB:-74,kB:64,fF:-8,fB:-8}),K(1.2,{}),K(3.8,{y:103,tF:-86,kF:86,tB:-80,kB:80,fF:0,fB:0}),K(7,{}),K(7.4,{y:103-70,tF:-80,kF:70,tB:-74,kB:64,fF:-8,fB:-8})]),
+ feetMark(450,4.0,6.8,46),
+ fig('cg',[K(0,{x:800,fx:-1}),K(1,{hd:6,sF:-30,eF:-60}),K(3.8,{hd:0,sF:0,eF:0})])]},
+/* 4 Colócate delante y sujétale */
+{dur:8,cover:5.2,items:[room(A.wall('cuadro',650,40)),bed([K(0,{x:BED_X-20})]),
+ fig('pa',[K(0,{x:sitX(400),...SIT(BED_TOP)}),K(4.4,{}),K(5.2,{sB:-44,eB:-14,sF:-40,eF:-20,lean:6})]),
+ fig('cg',[K(0,{x:1040,fx:-1,w:1}),K(3.2,{x:640,w:1},'o'),K(3.5,{w:0}),K(4.6,{hx:-40,hy:90,lean:18,sB:-8,eB:-4,sF:-70,eF:-14,aFx:40},'io'),K(8,{})])]},
+/* 5 Arriba y gira, a la de tres */
+{dur:9.5,cover:3.3,items:[room(),bed([K(0,{x:-160})]),A.chair([K(0,{x:620})]),
+ fig('pa',[K(0,{x:sitX(300),...SIT(BED_TOP),sB:-44,eB:-14,sF:-40,eF:-20}),K(2.5,{lean:8}),K(3.1,{lean:30,hx:-200,hy:SIT(BED_TOP).hy-40},'io'),K(4.0,{...STAND,lean:8,hx:10,sB:-30,eB:-14,sF:-30,eF:-20},'io'),K(4.6,{lean:0,hx:0}),
+  K(5.0,{fx:1}),K(5.9,{x:700,fx:-1,w:.6},'io'),K(6.2,{w:0}),K(9.5,{})]),
+ fig('cg',[K(0,{x:560,fx:-1,hx:-40,hy:90,lean:18,sB:-8,eB:-4,sF:-70,eF:-14}),K(2.5,{}),K(4.0,{...STAND,lean:4,sB:-20,eB:-6,sF:-60,eF:-14},'io'),K(5.0,{fx:-1}),K(5.9,{x:470,fx:1,w:.6},'io'),K(6.2,{w:0}),K(9.5,{})]),
+ bubble(560,104,190,62,'',.4,3.4,1),num(508,73,'1',.7,3.4),num(560,73,'2',1.3,3.4),num(612,73,'3',1.9,3.4)]},
+/* 6 Bajad despacio */
+{dur:8.5,cover:4.6,items:[room(A.wall('cuadro',90,40)),A.chair([K(0,{x:600})]),
+ fig('pa',[K(0,{x:620,fx:-1,...STAND,sF:18,eF:-10}),K(1.4,{lean:6}),K(3.2,{lean:22,hx:-150,hy:120,sF:30,eF:-6},'io'),K(5.2,{...SIT(CH_SEAT),lean:4,sF:-10,eF:-30},'io'),K(8.5,{})]),
+ fig('cg',[K(0,{x:460,sB:-30,eB:-10,sF:-60,eF:-10,lean:6}),K(1.4,{}),K(3.4,{hx:-40,hy:110,lean:18,sB:-6,eB:4},'io'),K(5.4,{hx:-30,hy:80,lean:12}),K(6.6,{...STAND},'io')])]}
+];
+/* portada de cada píldora: escena y momento */
+const COVER={'hazle-participe':[5,2.2,500],'cuida-tu-espalda':[1,2.9,430],'transferencias-cama-silla':[4,3.3,470]};
+return {S,COVER}})();
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const view=$('#view'),chrome=$('#chrome'),layer=$('#layer'),tourEl=$('#tour'),toastEl=$('#toast');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const LOGO=(w,c='')=>`<svg class="logo ${c}" style="width:${w}px;height:${Math.round(w*59.97/65.02)}px" role="img" aria-label="alenda"><use href="#logo"/></svg>`;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromIso=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=fromIso(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date());
+const short=s=>{const d=fromIso(s);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)}`};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fmt=(s,o)=>fromIso(s).toLocaleDateString('es-ES',o);
+const mondayOf=s=>{const d=fromIso(s);return addD(s,-((d.getDay()+6)%7))};
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const freeze=(svg,t)=>{try{svg.pauseAnimations();svg.setCurrentTime(t)}catch(e){}};
+
+/* ---------- contenido ---------- */
+const ITEMS=[
+ ['Tengo tiempo para hacer cosas que me gustan.','Tiempo propio'],
+ ['Cuando descanso, recupero energía y me siento mejor.','Descanso'],
+ ['Duermo y descanso bien por las noches.','Sueño'],
+ ['Me siento calmado/a y con buen ánimo.','Ánimo'],
+ ['Mantengo el contacto regularmente con amigos y familiares.','Relaciones sociales'],
+ ['Siento que puedo manejar la situación.','Sensación de control'],
+ ['Puedo hacer frente a los gastos que supone el cuidado.','Economía'],
+ ['Tengo a alguien que pueda sustituirme en el cuidado si lo necesito.','Relevo en el cuidado']];
+const OPTS=[[2,'Siempre o casi siempre'],[1,'A veces'],[0,'Nunca o casi nunca']];
+const OPTLBL={2:'Siempre o casi siempre',1:'A veces',0:'Nunca o casi nunca'};
+const DOTC={2:'var(--lime)',1:'var(--yellow)',0:'var(--rose)'};
+const band=s=>s>=11?{c:'var(--lime)',m:'Estás cuidando sin dejar de cuidarte',t:'Sigues reservando espacio para ti, y eso es lo que te permite seguir cuidando. Mantén esos momentos propios.'}
+ :s>=6?{c:'var(--yellow)',m:'El cuidado te está pidiendo mucho',t:'Fíjate en los aspectos marcados en amarillo y rosa: buscar pequeños apoyos ahora evita que el cansancio se acumule.'}
+ :{c:'var(--rose)',m:'Estás soportando mucha carga. Es momento de pedir ayuda',t:'No tienes que hacerlo todo sola o solo. En el canal de apoyo tienes teléfonos donde hablar de tu situación, y tu centro de salud y los servicios sociales de tu ayuntamiento pueden orientarte.'};
+
+const CATC={'Movilización y transferencia':'#EB1763','Higiene y cuidados básicos':'#9B55D6','Alimentación':'#88AD23','Prevención':'#E8A317','Conducta':'#3D8FD1','Primeros auxilios':'#D23A2F','Productos de apoyo':'#9B55D6','Hogar':'#88AD23','Autonomía':'#3D8FD1','Autocuidado':'#EB1763','Emociones':'#9B55D6'};
+const SRC_A='Gobierno de Aragón, La tarea de cuidar: higiene postural, movilización y transferencias';
+const PILLS=[
+{id:'hazle-participe',tab:'cuidarte',t:'Hazle partícipe',cat:'Movilización y transferencia',img:'assets/pildora-hazle-participe.jpg',wide:'assets/pildora-hazle-participe-wide.jpg',
+ s:[['Explícale antes qué vais a hacer','Sin prisas y mirándole.'],['Dile cómo puede ayudar','«Vamos a sentarnos; apoya las manos en la cama y empuja».'],['Usa siempre las mismas palabras','Y el mismo orden: así el movimiento se convierte en una rutina conocida.'],['Dale tiempo para responder','Cada persona tiene su ritmo. Espera antes de hacerlo por él o por ella.'],['Ayuda solo en lo que no pueda hacer','A veces basta con acompañar el movimiento, sin cargar con su peso.'],['Los dos salís ganando','Mantiene la fuerza y la autonomía que tiene, se siente más seguro/a y tú haces menos esfuerzo.']],
+ full:['Cuando ayudas a tu familiar a moverse, lo más rápido puede parecer hacerlo todo por él o por ella. Pero si puede participar, aunque sea un poco, los dos salís ganando: mantiene la fuerza y la autonomía que todavía tiene, se siente más seguro/a y tú haces menos esfuerzo.','Antes de cada movimiento, explícale qué vais a hacer y cómo puede ayudar: "vamos a sentarnos; apoya las manos en la cama y empuja". Dale tiempo para responder, sin prisas. Usa siempre las mismas palabras y el mismo orden, para que se convierta en una rutina conocida. Y ayuda solo en lo que no pueda hacer por sí mismo/a: a veces basta con acompañar el movimiento, sin necesidad de cargar con su peso.'],
+ src:[SRC_A+', cap. 6 (buenas prácticas).','Fundación Pilares, Cuidar, cuidarse y sentirse bien (2014), modelo de atención integral y centrada en la persona.']},
+{id:'cuida-tu-espalda',tab:'cuidarte',t:'Cuida tu espalda',cat:'Movilización y transferencia',img:'assets/pildora-cuida-tu-espalda.jpg',wide:'assets/pildora-cuida-tu-espalda.jpg',
+ s:[['Colócate cerca','Antes de cada esfuerzo, pies separados y uno algo adelantado.'],['Espalda recta, rodillas dobladas','Agáchate doblando las rodillas, no la cintura: que la fuerza la hagan tus piernas.'],['Gira con los pies','Si tienes que girar, mueve los pies en lugar de torcer el tronco.'],['La cama, a la altura de tu cadera','Si la cama se puede subir, ajústala más o menos a esa altura.'],['Si el esfuerzo es demasiado, para','Hay productos de apoyo y servicios que pueden aligerar esta tarea. Pregunta en tu centro de salud o en servicios sociales.']],
+ full:['Ayudar a tu familiar a moverse, levantarse o cambiar de postura pone a prueba tu espalda muchas veces al día. Cuidarla es la mejor forma de poder seguir cuidando.',['Antes de cada esfuerzo, colócate cerca de la persona, con los pies separados y uno algo adelantado.','Mantén la espalda recta y agáchate doblando las rodillas, no la cintura: que la fuerza la hagan tus piernas.','Si tienes que girar, mueve los pies en lugar de torcer el tronco.','Si la cama se puede subir, ponla más o menos a la altura de tu cadera.'],'Si notas que el esfuerzo es demasiado, para. Hay productos de apoyo y servicios que pueden aligerar esta tarea; si todavía no cuentas con ellos, pregunta en tu centro de salud o en servicios sociales qué opciones tienes.'],
+ src:[SRC_A+' (cap. 1, "Su espalda", y cap. 6, buenas prácticas).','Cruz Roja, Ser Cuidador/a, Cuaderno 2: apartado de salud postural de las personas cuidadoras.']},
+{id:'transferencias-cama-silla',tab:'cuidarte',t:'Transferencias cama - silla',cat:'Movilización y transferencia',img:null,
+ s:[['Prepara la silla','Junto a la cama, formando una L, en el lado de su pierna más fuerte. Frenos puestos; retira reposabrazos y reposapiés de ese lado.'],['Siéntale en el borde de la cama','Gírale de lado hacia ti. Su cabeza descansa en tu antebrazo: nunca le sujetes del cuello.'],['Pies bien apoyados','Ajusta la altura de la cama o ayúdale a deslizarse hasta el borde, siempre contigo delante.'],['Colócate y sujétale','Rodillas flexionadas y una entre las suyas. Sujeta por la cintura; sus manos en tus brazos, nunca alrededor de tu cuello.'],['Arriba y gira','«Inclínate hacia delante y, a la de tres, arriba». Gira con pasos cortos hasta que la silla quede detrás.'],['Bajad despacio','Que busque el reposabrazos mientras flexionas las rodillas, hasta que esté bien apoyado en la silla.']],
+ full:['Pasar a tu familiar de la cama a la silla es una de las tareas más frecuentes del día. Prepararla bien la hace más segura para los dos.',['Prepara la silla. Colócala junto a la cama, formando una L, en el lado de su pierna más fuerte. Pon los frenos y retira el reposabrazos y el reposapiés del lado de la cama.','Siéntale en el borde de la cama. Colócate en su lado más fuerte. Pídele que doble las rodillas y ayúdale a girarse de lado, hacia ti. Pasa un brazo por detrás de sus rodillas y el otro por la parte alta de su espalda, de forma que su cabeza descanse en tu antebrazo, nunca sujetándole del cuello. Con un movimiento coordinado, baja sus piernas fuera de la cama mientras subes su tronco. Si tiene fuerza en los brazos, puede ayudarse empujando con el codo y la mano sobre el colchón.','Pies bien apoyados. Si la cama se puede bajar, ajústala para que sus pies queden bien apoyados en el suelo. Si no, ayúdale a deslizarse hacia el borde, siempre contigo delante, hasta que sus pies apoyen en el suelo.','Colócate y sujétale. Ponte delante, con los pies separados, las rodillas flexionadas y una de tus rodillas entre las suyas para que no se deslice. Sujétale por la cintura o la parte baja de la espalda; puedes ayudarte agarrando la cinturilla de su pantalón. Pídele que apoye sus manos en tus brazos o en la cama, nunca alrededor de tu cuello.','Arriba y gira. Explícale el movimiento: «inclínate hacia delante y, a la de tres, arriba». Cuando se incorpore, gira con pasos cortos, sin torcer la espalda, hasta que la silla quede detrás.','Bajad despacio. Que busque el reposabrazos con la mano mientras tú flexionas las rodillas acompañando el movimiento hasta que esté totalmente apoyado en la silla.'],'Si no puede sostener su peso, pregunta en tu centro de salud o en servicios sociales qué productos de apoyo pueden ayudarte.','Para volver de la silla a la cama, sigue los mismos pasos en orden inverso, con tres detalles: coloca la silla de forma que su lado más fuerte quede hacia la cama; antes de levantarse, comprueba que los frenos están puestos, retira sus pies del reposapiés y ayúdale a deslizarse hasta el borde del asiento; al sentarse en la cama, asegúrate de que quede suficientemente atrás para no resbalar. Para acostarle, ayúdale a bajar el tronco de lado mientras subes sus piernas a la cama, en un solo movimiento, siempre protegiendo tu espalda.'],
+ src:[SRC_A+'.','Sociedad Española de Geriatría y Gerontología (SEGG). Curso online para cuidadores de personas mayores en situación de dependencia. Tema 9: Transferencias y movilizaciones.']},
+{id:'higiene',tab:'cuidar',t:'Higiene y cuidados básicos',cat:'Higiene y cuidados básicos',soon:1},
+{id:'alimentacion',tab:'cuidar',t:'Alimentación y disfagia',cat:'Alimentación',soon:1},
+{id:'prevencion',tab:'cuidar',t:'Prevención de úlceras y caídas',cat:'Prevención',soon:1},
+{id:'conducta',tab:'cuidar',t:'Alteraciones de la conducta',cat:'Conducta',soon:1},
+{id:'auxilios',tab:'cuidar',t:'Primeros auxilios',cat:'Primeros auxilios',soon:1},
+{id:'productos',tab:'cuidar',t:'Productos de apoyo',cat:'Productos de apoyo',soon:1},
+{id:'casa',tab:'cuidar',t:'Adaptar la casa',cat:'Hogar',soon:1},
+{id:'autonomia',tab:'cuidar',t:'Favorecer la autonomía',cat:'Autonomía',soon:1},
+{id:'equilibrio',tab:'cuidarte',t:'Equilibrio ocupacional y ocio',cat:'Autocuidado',soon:1},
+{id:'estres',tab:'cuidarte',t:'Técnicas de manejo del estrés',cat:'Autocuidado',soon:1},
+{id:'desgaste',tab:'cuidarte',t:'Afrontar el desgaste emocional',cat:'Emociones',soon:1}];
+
+const PHONES=[
+ {n:'Teléfono de la Esperanza',num:'717 003 717',d:'Escucha y apoyo emocional cuando estás pasando un mal momento. Gratuito, anónimo y disponible las 24 horas.'},
+ {n:'Cruz Roja Te Escucha',num:'900 107 917',d:'Apoyo psicosocial por teléfono ante la soledad, el estrés o la sobrecarga. Llamada gratuita y anónima.'},
+ {n:'Línea 024',num:'024',d:'Si tienes pensamientos de quitarte la vida o te preocupa alguien. Gratuita, confidencial y disponible las 24 horas.'}];
+
+const TYPES=[{k:'cita',l:'Cita médica',c:'#88AD23'},{k:'medicacion',l:'Medicación',c:'#EB1763'},{k:'cuidado',l:'Cuidados e higiene',c:'#9B55D6'},{k:'actividad',l:'Actividad',c:'#E8A317'},{k:'tramite',l:'Trámite',c:'#3D8FD1'},{k:'otro',l:'Otro',c:'#6E6E6A'}];
+const TY=k=>TYPES.find(t=>t.k===k)||TYPES[5];
+const PALETTE=['#88AD23','#14A38B','#3D8FD1','#9B55D6','#EB1763','#E2603B','#E8A317','#6E6E6A'];
+
+const PROV='A Coruña,Álava,Albacete,Alicante,Almería,Asturias,Ávila,Badajoz,Barcelona,Bizkaia,Burgos,Cáceres,Cádiz,Cantabria,Castellón,Ceuta,Ciudad Real,Córdoba,Cuenca,Gipuzkoa,Girona,Granada,Guadalajara,Huelva,Huesca,Illes Balears,Jaén,La Rioja,Las Palmas,León,Lleida,Lugo,Madrid,Málaga,Melilla,Murcia,Navarra,Ourense,Palencia,Pontevedra,Salamanca,Santa Cruz de Tenerife,Segovia,Sevilla,Soria,Tarragona,Teruel,Toledo,Valencia,Valladolid,Zamora,Zaragoza'.split(',');
+const O={genero:['Femenino','Masculino','No binario','Prefiero no decirlo'],estudios:['Sin estudios','Estudios primarios','Estudios secundarios','Formación Profesional','Estudios Universitarios'],
+trabajo:['No trabajo actualmente','Jubilado/a','Sanidad','Enfermería','Educación','Comercio','Hostelería','Industria','Administración','Agricultura','Otro'],
+formal:['Sí','No'],entorno:['Entorno rural','Entorno urbano'],provincia:PROV,
+tipo:['Dependencia Física','Dependencia Cognitiva','Dependencia Sensorial','Dependencia Mixta'],grado:['Grado I','Grado II','Grado III','Sin valorar'],
+relacion:['Padre','Madre','Abuelo','Abuela','Pareja','Hijo/a','Hermano/a','Otro familiar','Otra relación']};
+const UF=[['edad','Edad'],['genero','Género'],['estudios','Estudios'],['trabajo','Trabajo'],['formal','Cuidador/a formal'],['entorno','Entorno'],['provincia','Provincia']];
+const DF=[['tipo','Tipo de dependencia'],['grado','Grado de dependencia'],['relacion','Tipo de relación']];
+
+/* ---------- estado ---------- */
+const KEY='alenda-proto-v2';
+const code=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<8;i++)s+=a[Math.floor(Math.random()*a.length)];return s.slice(0,4)+'-'+s.slice(4)};
+const sampleEvents=()=>{const t=today();return [
+ {id:1,date:t,time:'12:15',title:'Cita médica',desc:'Cita con el urólogo. Importante llevar muestra de orina para análisis.',place:'Clínica Villalegre. Calle Juan Bosco, 3',who:'Mario',type:'cita',color:'#88AD23',vis:'compartida'},
+ {id:2,date:t,time:'20:00',title:'Pastilla de la tensión',desc:'Después de cenar.',place:'',who:'Mario',type:'medicacion',color:'#EB1763',vis:'compartida'},
+ {id:3,date:addD(t,2),time:'18:30',title:'Yoga',desc:'Mi hora para mí.',place:'Centro social del barrio',who:'',type:'actividad',color:'#E8A317',vis:'privada'},
+ {id:4,date:addD(t,5),time:'10:00',title:'Renovar tarjeta sanitaria',desc:'',place:'Centro de salud',who:'Mario',type:'tramite',color:'#3D8FD1',vis:'compartida'},
+ {id:5,date:addD(t,1),time:'09:30',title:'Centro de día',desc:'Llevar la muda de recambio.',place:'Centro de día La Corredoria',who:'Carmen',type:'cuidado',color:'#9B55D6',vis:'compartida'},
+ {id:6,date:t,time:'17:00',title:'Paseo por el parque',desc:'',place:'',who:'Carmen',type:'actividad',color:'#14A38B',vis:'compartida'}]};
+const fresh=()=>({loggedIn:false,user:{nombre:'Paula',edad:'29',genero:'Femenino',estudios:'Estudios Universitarios',trabajo:'Enfermería',formal:'No',entorno:'Entorno urbano',provincia:'Asturias',email:''},
+ deps:[{nombre:'Mario',edad:'87',genero:'Masculino',tipo:'Dependencia Física',grado:'Grado II',relacion:'Abuelo',codigo:code(),vinc:['Diana']},{nombre:'Carmen',edad:'82',genero:'Femenino',tipo:'Dependencia Cognitiva',grado:'Grado I',relacion:'Abuela',codigo:code(),vinc:[]}],
+ results:[],answers:Array(8).fill(null),favs:[],events:sampleEvents(),reg:null,pTab:'cuidarte',tourHint:false});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.user)S=fresh();
+if(!S.v3){S.pTab='cuidarte';S.v3=1;if(!S.reg&&S.deps.length===1&&S.deps[0].nombre==='Mario'&&S.user.nombre==='Paula'){const f=fresh();S.deps.push(f.deps[1]);S.events.push(...f.events.filter(e=>e.who==='Carmen'))}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let ui={q:0,edit:false,q2:'',onlyFav:false,showF:false,cat:'',anim:false,cv:'semana',sel:today(),cw:''};
+let introSeen=false;try{introSeen=sessionStorage.getItem('alenda-intro')==='1'}catch(e){}
+
+/* ---------- piezas ---------- */
+const header=(t='')=>`<header class="hd"><div class="wrap"><button data-a="go" data-to="inicio" aria-label="Ir al inicio" class="logo-m">${LOGO(34)}</button><span class="hd-t">${t}</span><div class="hd-r" data-t="tools"><button class="ibtn" data-a="tour" aria-label="Visita guiada de esta pantalla">${ic('info')}</button><button class="ibtn" data-a="menu" aria-label="Más opciones">${ic('more')}</button></div></div></header>`;
+const fab=(c='')=>`<button class="ibtn fab ${c}" data-a="tour" aria-label="Visita guiada de esta pantalla">${ic('info')}</button>`;
+const opts=(list,val)=>`<option value="" disabled hidden ${val?'':'selected'}></option>`+list.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('');
+const fld=(name,label,val='',type='text',extra='')=>O[name]&&type==='text'
+ ?`<label class="f ${val?'has':''}"><select name="${name}" ${extra}>${opts(O[name],val)}</select><span>${label}</span>${ic('down')}</label>`
+ :`<label class="f"><input name="${name}" type="${type==='text-only'?'text':type}" value="${esc(val)}" placeholder=" " ${extra}><span>${label}</span></label>`;
+const pwd=(name,label)=>`<label class="f"><input name="${name}" type="password" placeholder=" " autocomplete="new-password"><span>${label}</span><button type="button" class="eye" data-a="eye" aria-label="Mostrar contraseña">${ic('eye')}</button></label>`;
+const steps=n=>{let h='';for(let i=1;i<=3;i++){h+=`<i class="${i<=n?'on':''}">${i}</i>`;if(i<3)h+=`<b class="${i<n?'on':'gap'}"></b>`}return `<div class="steps" data-t="steps" aria-label="Paso ${n} de 3">${h}</div>`};
+const navActive=r=>r.startsWith('pildora')?'pildoras':r.startsWith('dependiente')?'perfil':r==='ayudas'?'inicio':r;
+const NAV=[['apoyo','care','Canal de apoyo'],['calendario','cal','Calendario'],['inicio','home','Inicio'],['pildoras','play','Píldoras'],['perfil','user','Mi perfil']];
+const NAVD=[NAV[2],NAV[0],NAV[1],NAV[3],NAV[4]];
+const nav=r=>`<nav class="nav" data-t="nav" aria-label="Navegación principal"><div class="nlogo">${LOGO(32)}alenda</div>${(matchMedia('(min-width:900px)').matches?NAVD:NAV).map(([k,i,l])=>`<button data-a="go" data-to="${k}" class="${navActive(r)===k?'on':''}" aria-label="${l}" ${navActive(r)===k?'aria-current="page"':''}><span>${ic(i)}</span><em>${l}</em></button>`).join('')}</nav>`;
+const hasAnim=p=>!!SCN2.S[p.id];
+const thumb=p=>{const c=SCN2.COVER[p.id]||[0];const d=SCN2.S[p.id][c[0]],cx=c[2]??500;return `<svg class="sthumb" viewBox="${cx-310} 0 620 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${ANIM.still(d,c[1]??d.cover)}</svg>`};
+const pcard=p=>{const fav=S.favs.includes(p.id);return `<div class="pc ${p.soon?'soon':''}">
+ <button class="im" ${p.soon?`data-a="soon"`:`data-a="go" data-to="pildora-${p.id}"`} aria-label="${esc(p.t)}">${hasAnim(p)?thumb(p):p.img?`<img src="${p.img}" alt="" loading="lazy">`:ic('play')}${p.soon?'<b>Próximamente</b>':''}</button>
+ ${p.soon?'':`<button class="fav ${fav?'on':''} ${hasAnim(p)?'favdk':''}" data-a="fav" data-id="${p.id}" aria-label="${fav?'Quitar de':'Añadir a'} favoritas">${ic('heart')}</button>`}
+ <h3>${esc(p.t)}</h3><span class="cat"><i style="background:${CATC[p.cat]||'#999'}"></i>${esc(p.cat)}</span></div>`};
+const evCard=e=>{const t=TY(e.type);return `<button class="ev" style="--c:${esc(e.color||t.c)}" data-a="ev-edit" data-id="${e.id}">
+ <div class="top"><span class="ty">${ic(e.vis==='privada'?'lock':'users')}${esc(t.l)} · ${short(e.date)} | ${esc(e.time)}h.</span>${e.who?`<span class="tag">${esc(e.who)}</span>`:''}</div>
+ <h3>${esc(e.title)}</h3>${e.desc?`<p>${esc(e.desc)}</p>`:''}${e.place?`<div class="pl">${ic('pin')}${esc(e.place)}</div>`:''}</button>`};
+const evsOn=d=>S.events.filter(e=>e.date===d).sort((a,b)=>a.time.localeCompare(b.time));
+const last=()=>S.results[S.results.length-1];
+const gl=g=>g==='Masculino'?'♂':g==='Femenino'?'♀':'';
+const gm=d=>[gl(d.genero),d.edad].filter(Boolean).join(' | ');
+
+/* ---------- vistas ---------- */
+const V={};
+V.splash=()=>({h:`<div class="splash"><video id="iv" src="assets/intro.mp4" poster="assets/hug.jpg" muted playsinline autoplay preload="auto"></video><button class="skip" data-a="intro-done">Saltar</button></div>`,
+ after(){const v=$('#iv');let done=false;const end=()=>{if(done)return;done=true;setTimeout(()=>act['intro-done'](),700)};v.addEventListener('ended',end);v.play().catch(()=>setTimeout(end,1800));setTimeout(end,7000)}});
+V.acceso=()=>({h:`<div class="auth"><div class="hero" style="background-image:url(assets/wheat.jpg)">${fab()}${LOGO(56)}<h1>Diseñada para<br><em>cuidar</em> de quienes<br><em>cuidan</em></h1></div>
+ <div class="card-sheet"><form data-f="login" novalidate>
+ <div data-t="login">${fld('email','Correo electrónico',S.user.email,'email','autocomplete="email"')}${pwd('pass','Contraseña')}
+ <button type="button" data-a="forgot" style="font-size:13px;font-style:italic;margin-top:10px;min-height:32px">¿Olvidaste la contraseña?</button></div>
+ <div class="stack" style="margin-top:22px"><button class="btn dark" data-t="acceder">Acceder</button><button type="button" class="btn out" data-a="go" data-to="registro-1" data-t="registrate">Regístrate</button></div>
+ <p class="hint">Versión de prueba: puedes acceder con cualquier correo y contraseña.</p></form></div></div>`});
+const regWrap=(n,sub,body)=>`<div class="reg">${fab()}<div class="reg-top">${LOGO(50)}</div><div class="card-sheet">${steps(n)}<p class="ttl">/Regístrate</p><p class="sub">${sub}</p>${body}</div></div>`;
+const R=()=>S.reg||(S.reg={user:{},deps:[{}]});
+V['registro-1']=()=>{const u=R().user;return{h:regWrap(1,'Cuéntanos más sobre ti',`<form data-f="reg1" novalidate><div data-t="campos">
+ ${fld('nombre','Nombre',u.nombre,'text-only','autocomplete="given-name"')}${fld('edad','Edad',u.edad,'number','inputmode="numeric" min="14" max="110"')}
+ ${[['genero','Género'],['estudios','Estudios'],['trabajo','Trabajo'],['formal','Cuidador/a formal'],['entorno','Entorno rural'],['provincia','Provincia']].map(([k,l])=>fld(k,l,u[k])).join('')}</div>
+ <p class="err" id="err"></p><div class="stack" style="margin-top:14px" data-t="acciones"><button class="btn dark">Continuar</button><button type="button" class="btn out" data-a="reg-cancel">Cancelar</button></div></form>`)}};
+const depFields=(d,i,n)=>`<fieldset class="dep" data-i="${i}">${n>1?`<legend><span>Persona ${i+1}</span>${i?`<button type="button" data-a="dep-del" data-i="${i}">Quitar</button>`:''}</legend>`:''}
+ ${fld('nombre','Nombre',d.nombre,'text-only')}${fld('edad','Edad',d.edad,'number','inputmode="numeric"')}${fld('genero','Género',d.genero)}${fld('tipo','Tipo de dependencia',d.tipo)}${fld('grado','Grado de dependencia',d.grado)}${fld('relacion','Tipo de relación',d.relacion)}</fieldset>`;
+V['registro-2']=()=>{const ds=R().deps;return{h:regWrap(2,'Cuéntanos más sobre quién cuidas',`<form data-f="reg2" novalidate><div data-t="campos">${ds.map((d,i)=>depFields(d,i,ds.length)).join('')}</div>
+ <button type="button" class="btn grey" style="margin-top:22px" data-a="dep-add" data-t="otra">${ic('userplus')}Añadir otra persona</button>
+ <p class="err" id="err"></p><div class="stack" style="margin-top:14px" data-t="acciones"><button class="btn dark">Continuar</button><button type="button" class="btn out" data-a="go" data-to="registro-1">Atrás</button></div>
+ <button type="button" class="lnk" data-a="link-code" data-t="codigo">Vincular a alguien por código</button></form>`)}};
+V['registro-3']=()=>({h:regWrap(3,'Datos de registro',`<form data-f="reg3" novalidate style="margin-top:30px"><div data-t="campos">
+ ${fld('email','Correo electrónico',R().user.email||'','email','autocomplete="email"')}${pwd('pass','Contraseña')}${pwd('pass2','Repetir contraseña')}</div>
+ <div style="margin-top:22px" data-t="consent"><label class="chk"><input type="checkbox" name="priv"><span>He leído y acepto la <a href="#" data-a="privacy">política de privacidad</a></span></label>
+ <label class="chk"><input type="checkbox" name="com"><span>Acepto recibir comunicaciones de la app</span></label>
+ <label class="chk"><input type="checkbox" name="datia"><span>Consiento la inclusión de datos anonimizados en el espacio de datos <span class="dcare">datiacare</span></span></label></div>
+ <p class="err" id="err"></p><div class="stack" style="margin-top:20px" data-t="acciones"><button class="btn dark">Registrarme y hacer test evaluación</button><button type="button" class="btn out" data-a="go" data-to="registro-2">Atrás</button></div></form>`)});
+V['test-intro']=()=>({h:`<div class="tintro">${fab()}<div class="mk" data-t="mk"><video src="assets/simbolo.mp4" muted playsinline autoplay loop preload="auto" aria-hidden="true"></video></div>
+ <div data-t="texto"><p>Este cuestionario te ayuda a reflexionar sobre cómo te está afectando el cuidado: tu tiempo, tu descanso, tu ánimo, tus relaciones y tus apoyos.</p>
+ <p class="note">Son 8 frases y se tarda unos 2 minutos. Es una herramienta de autorreflexión, no una prueba diagnóstica.</p></div>
+ <button class="btn dark" data-a="test-start" data-t="empezar">Empezar</button><button class="lnk" data-a="test-skip" data-t="saltar">Saltar y hacer más adelante</button></div>`,after(){const v=view.querySelector('video');v&&v.play().catch(()=>{})}});
+V.test=()=>{const i=ui.q,a=S.answers[i];return{h:`<div class="dk"><div class="qh">${i?`<button class="ibtn" data-a="q-back" aria-label="Pregunta anterior">${ic('left')}</button>`:LOGO(32)}<span class="n" data-t="n">${i+1}/8</span><button class="ibtn" data-a="tour" aria-label="Visita guiada">${ic('info')}</button></div>
+ <div class="prog"><i style="width:${i/8*100}%"></i></div>
+ <div class="qb fade"><h2 data-t="frase">${ITEMS[i][0]}</h2><div data-t="resp">${OPTS.map(([v,l])=>`<button class="ans a${v} ${a===v?'sel':''}" data-a="answer" data-v="${v}">${l}</button>`).join('')}</div></div>
+ <button class="lnk" data-a="test-skip" data-t="saltar">Saltar y hacer más adelante</button></div>`}};
+V.resultado=()=>{const r=last();if(!r)return V['test-intro']();const b=band(r.score),pos=(r.score/16)*100;
+ return{h:`<div class="dk">${header('Tu resultado')}<div class="res fade">
+ <div data-t="score"><p class="date">Autoevaluación del ${short(r.date)}</p><div class="score"><b>${r.score}</b><span>/16</span></div>
+ <h1 style="color:${b.c}">${b.m}</h1></div>
+ <div data-t="meter"><div class="meter" aria-hidden="true"><i style="flex:6;background:var(--rose)"></i><i style="flex:5;background:var(--yellow)"></i><i style="flex:6;background:var(--lime)"></i><span class="mk" style="left:${pos}%"></span></div>
+ <div class="mlab"><span>0–5</span><span>6–10</span><span>11–16</span></div></div>
+ <p class="t">${b.t}</p>
+ <div data-t="dims"><p class="sl">/Cómo estás en cada aspecto</p>
+ <ul class="dims">${ITEMS.map((it,k)=>`<li><span class="dot" style="background:${DOTC[r.answers[k]]}"></span><span>${it[1]}</span><span>${OPTLBL[r.answers[k]]}</span></li>`).join('')}</ul></div>
+ <div class="acts" data-t="acts">${r.score<=10?`<button class="btn white" data-a="go" data-to="apoyo">${ic('chat')}Gente que te puede ayudar</button>`:''}
+ <button class="btn ${r.score<=10?'out" style="border-color:#fff;color:#fff':'white'}" data-a="go" data-to="inicio">Ir al inicio</button></div>
+ ${S.results.length>1?`<div data-t="hist"><p class="sl">/Tus autoevaluaciones</p><ul class="dims">${S.results.slice().reverse().map(x=>`<li><span class="dot" style="background:${band(x.score).c}"></span><span>${short(x.date)}</span><span>${x.score}/16</span></li>`).join('')}</ul></div>`:''}
+ <p class="disc">Este cuestionario es una herramienta de autorreflexión elaborada por alenda. No es un instrumento validado de medición de la sobrecarga ni sustituye la valoración de un profesional.</p>
+ </div></div>`,ov:ui.anim?`<div class="calc" id="calc"><video src="assets/simbolo-black.mp4" muted playsinline autoplay preload="auto" aria-label="Calculando resultado"></video></div>`:'',
+ after(){if(!ui.anim)return;ui.anim=false;const c=$('#calc'),v=c.querySelector('video');let d=false;const end=()=>{if(d)return;d=true;c.classList.add('out');setTimeout(()=>c.remove(),500)};v.addEventListener('ended',()=>setTimeout(end,250));v.play().catch(()=>setTimeout(end,900));setTimeout(end,4800)}}};
+V.inicio=()=>{const r=last(),u=S.user,t=today(),evs=evsOn(t),next=S.events.filter(e=>e.date>t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,3);
+ const tc=r?`<div class="tcard done" data-t="test"><span class="bdg" style="background:${band(r.score).c}">${r.score}/16 · ${short(r.date)}</span><h2>${band(r.score).m}</h2><p>Tu última autoevaluación. Puedes repetirla cuando quieras para ver cómo evolucionas.</p><div class="stack"><button class="btn white" data-a="go" data-to="resultado">Ver resultado</button></div></div>`
+ :`<div class="tcard" data-t="test"><h2>Test de evaluación pendiente</h2><p>Realízalo para evaluar mejor tu estado y saber cómo podemos ayudarte</p><button class="btn white" data-a="go" data-to="test-intro">Realizar ahora</button></div>`;
+ const rail=[...PILLS.filter(p=>!p.soon),...PILLS.filter(p=>p.soon&&p.tab==='cuidarte'),...PILLS.filter(p=>p.soon&&p.tab==='cuidar').slice(0,4)];
+ return{nav:1,h:`${header()}<div class="wrap"><div class="hi" data-t="hola"><h1>¡Hola ${esc(u.nombre||'')}!</h1><p>Te damos la bienvenida a la aplicación de alenda, una app diseñada para <em>cuidar de quienes cuidan</em></p></div>
+ <div class="home-top">${tc}<section data-t="agenda"><p class="sl">/Calendario de hoy</p>${evs.length?evs.map(evCard).join(''):`<div class="empty">No tienes nada para hoy.</div>`}
+ ${next.length?`<p class="when">Próximamente</p>${next.map(evCard).join('')}`:''}
+ <button class="lnk" style="margin:4px 0 0" data-a="go" data-to="calendario">Abrir el calendario</button></section></div>
+ <section data-t="pildoras"><p class="sl">/Píldoras informativas</p><div class="railbox"><button class="rarr l" data-a="rail" data-d="-1" aria-label="Píldoras anteriores">${ic('left')}</button>
+ <div class="rail" id="rail"><button class="all" data-a="go" data-to="pildoras">${ic('play','ghost')}Ver<br>todas</button>${rail.map(p=>`<button ${p.soon?'data-a="soon" class="soonc"':`data-a="go" data-to="pildora-${p.id}"`} aria-label="${esc(p.t)}">${hasAnim(p)?thumb(p):p.img?`<img src="${p.img}" alt="" draggable="false">`:ic('play','ghost')}${p.soon?'<b>Próximamente</b>':''}<span class="cap">${esc(p.t)}</span></button>`).join('')}</div>
+ <button class="rarr r" data-a="rail" data-d="1" aria-label="Más píldoras">${ic('right')}</button></div></section>
+ <div class="home-bot"><button class="ayu" data-a="go" data-to="ayudas" data-t="ayudas"><img src="assets/ayudas.jpg" alt=""><div><h3>/Ayudas para ti</h3><p>Descubre qué ayudas puedes solicitar y cómo hacerlo</p></div></button>
+ <button class="gente" data-a="go" data-to="apoyo" data-t="gente"><b>${ic('chat')}Gente que te puede ayudar</b><small>Teléfonos donde hablar de tu situación y, pronto, personas que cuidan como tú.</small></button></div></div>`,
+ after(){railSetup();if(!S.tourHint){S.tourHint=true;save();setTimeout(()=>toast('Toca ⓘ arriba para una visita guiada de cada pantalla'),900)}}}};
+function railSetup(){const r=$('#rail');if(!r)return;const l=$('.rarr.l'),rr=$('.rarr.r');
+ const upd=()=>{l.disabled=r.scrollLeft<8;rr.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-8};r.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});new ResizeObserver(upd).observe(r);upd();
+ let sx=0,sl=0,down=false,moved=false;
+ r.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=false;sx=e.clientX;sl=r.scrollLeft});
+ addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>5){moved=true;r.classList.add('drag')}if(moved)r.scrollLeft=sl-dx});
+ addEventListener('pointerup',()=>{if(!down)return;down=false;setTimeout(()=>r.classList.remove('drag'),0)});
+ r.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+ r.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&r.scrollWidth>r.clientWidth){const before=r.scrollLeft;r.scrollLeft+=e.deltaY;if(r.scrollLeft!==before)e.preventDefault()}},{passive:false})}
+V.pildoras=()=>({nav:1,h:`${header('Píldoras informativas')}<div class="wrap">
+ <div class="seg" role="tablist" data-t="seg"><button role="tab" data-a="ptab" data-t2="cuidarte" class="${S.pTab==='cuidarte'?'on':''}">Para cuidarte</button><button role="tab" data-a="ptab" data-t2="cuidar" class="${S.pTab==='cuidar'?'on':''}">Para cuidar</button></div>
+ <div class="srch"><label class="f" data-t="buscar"><input id="q2" type="search" placeholder="Buscar una píldora" value="${esc(ui.q2)}" aria-label="Buscar una píldora">${ic('search')}</label>
+ <span data-t="filtros" style="display:flex"><button class="ibtn ${ui.showF||ui.cat?'on':''}" data-a="filt" aria-label="Filtrar por tema">${ic('filter')}</button><button class="ibtn ${ui.onlyFav?'on':''}" data-a="onlyfav" aria-label="Ver solo favoritas">${ic('heart')}</button></span></div>
+ <div id="chips"></div><div id="pgrid" data-t="grid"></div></div>`,after:drawGrid});
+const freezeThumbs=()=>$$('svg.sthumb').forEach(s=>freeze(s,2.6));
+function drawGrid(){const cats=[...new Set(PILLS.filter(p=>p.tab===S.pTab).map(p=>p.cat))];
+ $('#chips').innerHTML=ui.showF?`<div class="chips">${['',...cats].map(c=>`<button class="chip ${ui.cat===c?'on':''}" data-a="cat" data-c="${esc(c)}">${c?esc(c):'Todos'}</button>`).join('')}</div>`:'';
+ const nz=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,''),q=nz(ui.q2.trim());
+ const list=PILLS.filter(p=>p.tab===S.pTab&&(!ui.cat||p.cat===ui.cat)&&(!ui.onlyFav||S.favs.includes(p.id))&&(!q||nz(p.t+' '+p.cat).includes(q)));
+ setTimeout(freezeThumbs,0);$('#pgrid').innerHTML=list.length?`<div class="grid">${list.map(pcard).join('')}</div>`:`<p class="none">${ui.onlyFav?'Aún no tienes píldoras favoritas aquí. Toca el corazón de una píldora para guardarla.':'No hay píldoras con esa búsqueda.'}</p>`}
+V.pildora=id=>{const p=PILLS.find(x=>x.id===id&&!x.soon);if(!p)return V.pildoras();const fav=S.favs.includes(p.id);
+ const full=p.full.map(x=>Array.isArray(x)?`<ol>${x.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:`<p>${esc(x)}</p>`).join('');
+ return{nav:1,h:`${header('Píldoras informativas')}<div class="wrap"><p class="crumb" data-t="crumb"><b>${esc(p.t)}</b> | ${esc(p.cat)}</p>
+ <div class="pdg"><div class="pimg ${hasAnim(p)?'scn':''}" data-t="media">${hasAnim(p)?`<svg id="scene" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Animación: ${esc(p.s[0][0])}"></svg>`:p.wide?`<img src="${p.wide}" alt="">`:ic('play')}<button class="fav ${fav?'on':''}" data-a="fav" data-id="${p.id}" aria-label="Favorita">${ic('heart')}</button></div>
+ <div><div class="pbody" data-t="slides"><div class="arr"><button data-a="sl" data-d="-1" aria-label="Anterior">${ic('left')}</button><button data-a="sl" data-d="1" aria-label="Siguiente">${ic('right')}</button></div>
+ <div class="slides" id="slides">${p.s.map((s,k)=>`<div class="slide"><div class="k">${k+1} de ${p.s.length}</div><h2>${esc(s[0])}</h2><p>${esc(s[1])}</p></div>`).join('')}</div>
+ <div class="dots" id="dots">${p.s.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div></div>
+ <details class="full" data-t="full"><summary>Leer el texto completo ${ic('down')}</summary>${full}<p class="src"><b>Fuentes</b></p>${p.src.map(s=>`<p class="src">${esc(s)}</p>`).join('')}</details>
+ <div class="back" data-t="volver"><button class="btn dark" data-a="go" data-to="pildoras">Volver</button></div></div></div></div>`,
+ after(){const sl=$('#slides'),dots=[...$('#dots').children],btn=$$('.arr button');
+  const sc=$('#scene');let cur=-1;const setScene=k=>{const d=sc&&SCN2.S[p.id][k];if(!d)return;stopScene();sc.setAttribute('aria-label','Animación: '+p.s[k][0]);if(RM())sc.innerHTML=ANIM.still(d);else stopScene=ANIM.play(sc,d)};
+  const upd=()=>{const k=Math.round(sl.scrollLeft/sl.clientWidth);dots.forEach((d,j)=>d.classList.toggle('on',j===k));btn[0].disabled=k===0;btn[1].disabled=k===dots.length-1;if(k!==cur){cur=k;setScene(k)}};
+  sl.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});upd()}}};
+
+/* calendario */
+function calTitle(){const s=ui.sel;if(ui.cv==='semana'){const a=mondayOf(s),b=addD(a,6),A=fromIso(a),B=fromIso(b);
+ return A.getMonth()===B.getMonth()?`${A.getDate()} – ${B.getDate()} ${fmt(b,{month:'short',year:'numeric'})}`:`${A.getDate()} ${fmt(a,{month:'short'})} – ${B.getDate()} ${fmt(b,{month:'short',year:'numeric'})}`}
+ if(ui.cv==='mes')return cap(fmt(s,{month:'long',year:'numeric'}));return 'Próximas citas'}
+const calOk=e=>!ui.cw||(ui.cw==='__yo'?!e.who:e.who===ui.cw);
+const evsCal=d=>evsOn(d).filter(calOk);
+const dots=d=>`<span class="dts">${evsCal(d).slice(0,3).map(e=>`<i style="background:${esc(e.color)}"></i>`).join('')}</span>`;
+function calBody(){const t=today(),L='LMXJVSD';
+ if(ui.cv==='semana'){const m=mondayOf(ui.sel);return `<div class="week" data-t="calgrid">${[...Array(7)].map((_,k)=>{const s=addD(m,k);return `<button data-a="day" data-d="${s}" class="${s===ui.sel?'on':''} ${s===t?'td':''}" aria-label="${fmt(s,{weekday:'long',day:'numeric',month:'long'})}"><span>${L[k]}</span><b>${fromIso(s).getDate()}</b>${dots(s)}</button>`}).join('')}</div>`}
+ if(ui.cv==='mes'){const f=fromIso(ui.sel);const first=iso(new Date(f.getFullYear(),f.getMonth(),1)),start=mondayOf(first),lastD=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();
+  const cells=Math.ceil((((fromIso(first).getDay()+6)%7)+lastD)/7)*7;
+  return `<div class="month" data-t="calgrid">${[...L].map(x=>`<span class="dow">${x}</span>`).join('')}${[...Array(cells)].map((_,k)=>{const s=addD(start,k),d=fromIso(s),out=d.getMonth()!==f.getMonth();return `<button data-a="day" data-d="${s}" class="${out?'out':''} ${s===ui.sel?'on':''} ${s===t?'td':''}" aria-label="${fmt(s,{weekday:'long',day:'numeric',month:'long'})}">${d.getDate()}${dots(s)}</button>`}).join('')}</div>`}
+ return ''}
+function dayList(){if(ui.cv==='agenda'){const t=today(),up=S.events.filter(e=>e.date>=t&&calOk(e)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  if(!up.length)return `<div class="empty" data-t="dia">No tienes citas ni recordatorios próximos.</div>`;
+  const by={};up.forEach(e=>(by[e.date]=by[e.date]||[]).push(e));
+  return `<div class="agenda" data-t="dia">${Object.keys(by).map(d=>`<p class="when">${d===t?'Hoy':cap(fmt(d,{weekday:'long',day:'numeric',month:'long'}))}</p>${by[d].map(evCard).join('')}`).join('')}</div>`}
+ const evs=evsCal(ui.sel);return `<section data-t="dia"><p class="sl">/${ui.sel===today()?'Hoy':cap(fmt(ui.sel,{weekday:'long',day:'numeric',month:'long'}))}</p>${evs.length?evs.map(evCard).join(''):`<div class="empty">No hay nada anotado este día${ui.cw?(ui.cw==='__yo'?' en tus citas':' para '+esc(ui.cw)):''}.</div>`}</section>`}
+const calWhoOpts=()=>[['','Todos los calendarios'],['__yo','Solo mis citas'],...S.deps.map(d=>[d.nombre,'Calendario de '+d.nombre])];
+V.calendario=()=>({nav:1,after(){$('#calwho').addEventListener('change',e=>{ui.cw=e.target.value;render()})},h:`${header('Calendario')}<div class="wrap">
+ <label class="calwho" data-t="quien">${ic('users')}<span class="sr">Ver el calendario de</span><select id="calwho" aria-label="Ver el calendario de">${calWhoOpts().map(([v,l])=>`<option value="${esc(v)}" ${ui.cw===v?'selected':''}>${esc(l)}</option>`).join('')}</select>${ic('down')}</label>
+ <div class="views" role="tablist" data-t="vistas">${[['semana','Semana'],['mes','Mes'],['agenda','Agenda']].map(([k,l])=>`<button role="tab" data-a="cview" data-v="${k}" class="${ui.cv===k?'on':''}">${l}</button>`).join('')}</div>
+ <div class="calbar" data-t="calbar">${ui.cv!=='agenda'?`<button class="ibtn" data-a="cnav" data-d="-1" aria-label="${ui.cv==='mes'?'Mes':'Semana'} anterior">${ic('left')}</button><button class="ibtn" data-a="cnav" data-d="1" aria-label="${ui.cv==='mes'?'Mes':'Semana'} siguiente">${ic('right')}</button>`:''}<h2>${calTitle()}</h2><button class="today" data-a="ctoday">Hoy</button></div>
+ <div class="calg ${ui.cv==='agenda'?'one':''}"><div>${calBody()}<div class="addbtn" data-t="add"><button class="btn dark" data-a="ev-add">${ic('plus')}Añadir cita o recordatorio</button></div></div><div>${dayList()}</div></div></div>`});
+
+/* perfil */
+V.perfil=()=>{const u=S.user,ed=ui.edit;
+ return{nav:1,h:`<div class="prof">${header('Mi perfil')}<div class="wrap"><div class="pg"><div data-t="yo"><div class="av">${ic('user')}</div>
+ ${ed?`<form data-f="prof" class="rows" novalidate>${fld('nombre','Nombre',u.nombre,'text-only')}${fld('edad','Edad',u.edad,'number')}${UF.slice(1).map(([k,l])=>fld(k,l,u[k])).join('')}
+ <div class="stack" style="margin-top:20px"><button class="btn dark">Guardar cambios</button><button type="button" class="btn out" data-a="edit">Cancelar</button></div></form>`
+ :`<p class="nm">${esc(u.nombre)}<button class="ibtn" data-a="edit" aria-label="Editar perfil">${ic('edit')}</button></p>
+ <div class="rows">${UF.map(([k,l])=>`<div class="row"><span>${esc(u[k]||'—')}</span><small>${l}</small></div>`).join('')}</div>`}</div>
+ <section data-t="cargo"><p class="sl">/Personas a tu cargo<button class="ibtn" data-a="dep-new" aria-label="Añadir persona">${ic('userplus')}</button></p>
+ <div class="depgrid">${S.deps.map((d,i)=>`<button class="dc" data-a="go" data-to="dependiente-${i}">${ic('eye')}${esc(d.nombre)}<small>${esc(gm(d))||'&nbsp;'}</small></button>`).join('')||'<p class="none">Aún no has añadido a nadie.</p>'}</div></section></div></div></div>`}};
+V.dependiente=i=>{const d=S.deps[+i];if(!d)return V.perfil();const ed=ui.edit;
+ return{nav:1,h:`<div class="prof dep-bg">${header('Dependiente')}<div class="wrap"><div class="narrow">
+ ${ed?`<form data-f="dep" data-i="${i}" class="rows" novalidate>${depFields(d,0,1)}<div class="stack" style="margin-top:20px"><button class="btn dark">Guardar cambios</button><button type="button" class="btn out" data-a="edit">Cancelar</button></div></form>`
+ :`<div data-t="nombre"><p class="nm" style="margin-top:20px">${esc(d.nombre)}<button class="ibtn" data-a="edit" aria-label="Editar">${ic('edit')}</button></p><p class="meta">${esc(gm(d))}</p></div>
+ <div class="code" style="margin-top:18px" data-t="codigo"><label>Código de vinculación</label><div><span>${esc(d.codigo)}</span><button data-a="copy" data-c="${esc(d.codigo)}" aria-label="Copiar código">${ic('copy')}</button></div></div>
+ <div class="rows" style="margin-top:6px" data-t="datos">${DF.map(([k,l])=>`<div class="row"><span>${esc(d[k]||'—')}</span><small>${l}</small></div>`).join('')}</div>
+ <section data-t="vinc"><p class="sl">/Personas vinculadas</p>${(d.vinc||[]).map((n,k)=>`<div class="link"><span>${esc(n)}</span><button class="ibtn" data-a="unlink" data-i="${i}" data-k="${k}" aria-label="Desvincular a ${esc(n)}">${ic('unlink')}</button></div>`).join('')||'<p class="small">Comparte el código para que otra persona cuidadora se vincule.</p>'}</section>
+ <div class="back"><button class="btn dark" data-a="go" data-to="perfil">Volver</button></div>`}</div></div></div>`}};
+
+/* canal de apoyo y ayudas */
+V.apoyo=()=>{const r=last();return{nav:1,h:`${header('Canal de apoyo')}<div class="wrap">
+ <p class="lead" data-t="lead">Un espacio para encontrar a otras personas que cuidan, aprender a pedir ayudas y hablar con alguien cuando lo necesites.</p>
+ <section data-t="telefonos"><p class="sl">/Si necesitas hablar ahora</p><div class="cards">
+ ${PHONES.map(p=>`<div class="phone"><h3>${p.n}</h3><span class="num">${p.num}</span><p>${p.d}</p><a class="call" href="tel:${p.num.replace(/\s/g,'')}" aria-label="Llamar a ${p.n}, ${p.num}">${ic('phone')}</a></div>`).join('')}
+ <div class="phone urg" data-t="urg"><h3>Emergencias</h3><span class="num">112</span><p>Si hay un riesgo inmediato para ti o para la persona que cuidas.</p><a class="call" href="tel:112" aria-label="Llamar al 112">${ic('phone')}</a></div></div>
+ <p class="small">También puedes hablar con tu centro de salud o con los servicios sociales de tu ayuntamiento.</p></section>
+ <section data-t="pronto"><p class="sl">/Muy pronto en el canal</p><div class="cards">
+ ${[['Encuentra a gente','Personas y grupos que cuidan como tú, cerca de ti.'],['Aprende a solicitar ayudas','Guías paso a paso para pedir la valoración de la dependencia, ayuda a domicilio, respiro…'],['Habla con profesionales','Orientación de trabajo social y psicología desde la app.']].map(([t,p])=>`<div class="soonc2"><b>Próximamente</b><h3>${t}</h3><p>${p}</p></div>`).join('')}</div></section>
+ <section data-t="auto"><p class="sl">/Tu autoevaluación</p>${r?`<button class="res-mini" data-a="go" data-to="resultado"><span class="dot" style="background:${band(r.score).c}"></span><span>${band(r.score).m}</span><b>${r.score}/16</b></button>`:`<button class="res-mini" data-a="go" data-to="test-intro"><span class="dot" style="background:var(--pink)"></span><span>Aún no has hecho el test. Hazlo ahora</span><b>${ic('right')}</b></button>`}</section></div>`}};
+V.ayudas=()=>({nav:1,h:`${header('Ayudas para ti')}<div class="wrap"><div class="ban" data-t="ban"><img src="assets/ayudas.jpg" alt=""></div>
+ <p class="lead" data-t="lead">Estos son los apoyos más habituales. Para solicitarlos, el primer paso suele ser el centro de servicios sociales de tu ayuntamiento.</p>
+ <div class="cards" data-t="lista">${[['Valoración de la dependencia','Reconoce el grado de dependencia de la persona que cuidas y da acceso a prestaciones y servicios.'],['Ayuda a domicilio','Profesionales que apoyan en casa con los cuidados y las tareas del hogar.'],['Teleasistencia','Un dispositivo para pedir ayuda en cualquier momento del día.'],['Centros de día y estancias de respiro','Para que puedas descansar mientras tu familiar está bien atendido.'],['Productos de apoyo','Prestación ortoprotésica de tu comunidad autónoma o préstamo a través de asociaciones.']].map(([t,p])=>`<div class="card"><h3>${t}</h3><p>${p}</p></div>`).join('')}</div>
+ <p class="small">Contenido orientativo de esta versión de prueba.</p></div>`});
+
+/* ---------- visita guiada ---------- */
+const T=(s,t,d)=>({s,t,d});
+const TOURS={
+ acceso:[T('acceso','Bienvenida','alenda está pensada para acompañarte mientras cuidas de otra persona.'),T('login','Accede a tu cuenta','Escribe tu correo y contraseña. Si la olvidaste, puedes recuperarla.'),T('acceder','Entrar','En esta versión de prueba vale cualquier correo y contraseña.'),T('registrate','¿Primera vez?','Regístrate en tres pasos: tus datos, a quién cuidas y tu cuenta.')],
+ 'registro-1':[T('steps','Tu progreso','El registro tiene tres pasos. Aquí ves en cuál estás.'),T('campos','Cuéntanos sobre ti','Estos datos nos ayudan a adaptar la app a tu situación. Solo el nombre es obligatorio.'),T('acciones','Sigue o cancela','Continúa al siguiente paso o vuelve al acceso.')],
+ 'registro-2':[T('steps','Paso 2 de 3','Ahora, sobre la persona o personas que cuidas.'),T('campos','Quién recibe tus cuidados','Su edad, tipo y grado de dependencia y qué relación tenéis.'),T('otra','¿Cuidas de más de una persona?','Añade a todas las que necesites.'),T('codigo','¿Ya la ha registrado otra persona?','Vincúlate con su código y compartiréis la información.')],
+ 'registro-3':[T('steps','Último paso','Crea tu cuenta.'),T('campos','Tu cuenta','Correo y contraseña. El ojo te deja ver lo que escribes.'),T('consent','Consentimientos','La política de privacidad es obligatoria; lo demás lo decides tú.'),T('acciones','Terminar','Al registrarte pasarás directamente al test de autoevaluación.')],
+ 'test-intro':[T('mk','Tu autoevaluación','Un momento para pensar en ti.'),T('texto','Qué es','8 frases sobre tu tiempo, descanso, ánimo, relaciones y apoyos. No es una prueba diagnóstica.'),T('empezar','Empieza cuando quieras','Se tarda unos dos minutos.'),T('saltar','O déjalo para luego','Lo tendrás pendiente en el inicio.')],
+ test:[T('n','Tu progreso','Vas por esta frase de las ocho.'),T('frase','Lee la frase','Piensa en cómo te has sentido últimamente.'),T('resp','Elige una respuesta','Toca la opción que más se acerque. Pasarás sola a la siguiente frase.'),T('saltar','Puedes parar','Si lo dejas, guardamos tus respuestas para seguir después.')],
+ resultado:[T('score','Tu resultado','La puntuación va de 0 a 16 y viene con un mensaje para ti.'),T('meter','Dónde estás','Rosa, amarillo o lima: la marca blanca señala tu puntuación.'),T('dims','Aspecto por aspecto','Cada frase del test, con tu respuesta. Así ves dónde estás mejor y dónde necesitas apoyo.'),T('acts','Y ahora','Busca apoyo o vuelve al inicio.')],
+ inicio:[T('hola','Tu inicio','Desde aquí ves de un vistazo lo más importante.'),T('test','Tu autoevaluación','Hazla para saber cómo te está afectando el cuidado. Después verás aquí tu último resultado.'),T('agenda','Calendario de hoy','Tus citas y recordatorios de hoy y los próximos. Toca uno para editarlo.'),T('pildoras','Píldoras informativas','Consejos breves para el día a día. Desliza en horizontal para ver más o toca «Ver todas».'),T('ayudas','Ayudas para ti','Qué apoyos existen y por dónde empezar a pedirlos.'),T('gente','Gente que te puede ayudar','Teléfonos donde hablar de tu situación. Pronto, también personas que cuidan como tú.'),T('nav','Menú principal','Canal de apoyo, calendario, inicio, píldoras y tu perfil.'),T('tools','Ayuda y opciones','Con ⓘ repites esta visita en cualquier pantalla; con ⋮ tienes más opciones.')],
+ pildoras:[T('seg','Dos tipos de píldoras','«Para cuidarte» habla de ti; «Para cuidar», de cómo atender a tu familiar.'),T('buscar','Busca un tema','Escribe una palabra y verás las píldoras que coinciden.'),T('filtros','Filtra y guarda','Filtra por tema o mira solo tus favoritas.'),T('grid','Las píldoras','Toca una para abrirla. El corazón la guarda en favoritas.')],
+ pildora:[T('crumb','Qué estás viendo','Título de la píldora y su tema.'),T('media','Imagen','Toca el corazón para guardarla en favoritas.'),T('slides','Idea a idea','Usa las flechas o desliza para pasar de una idea a la siguiente.'),T('full','Texto completo','Si quieres más detalle, aquí está el texto entero con sus fuentes.'),T('volver','Volver','Regresa al listado de píldoras.')],
+ calendario:[T('quien','¿De quién es el calendario?','Elige ver todos los calendarios, solo tus citas o el de una persona a tu cargo.'),T('vistas','Elige la vista','Semana, mes completo o agenda con todo lo que viene.'),T('calbar','Muévete en el tiempo','Pasa de semana o de mes con las flechas. «Hoy» te devuelve al día de hoy.'),T('calgrid','Elige un día','Los puntos de color indican que hay algo anotado.'),T('dia','Lo que tienes','Toca una cita para editarla o borrarla. El candado indica que es privada; las personas, que es compartida.'),T('add','Añade una cita o recordatorio','Elige el tipo, cámbiale el color y decide si es privada o compartida con quienes cuidan contigo.')],
+ perfil:[T('yo','Tus datos','Toca el lápiz para cambiarlos.'),T('cargo','Personas a tu cargo','Toca una persona para ver su ficha o + para añadir a alguien más.')],
+ dependiente:[T('nombre','Su ficha','Toca el lápiz para editar sus datos.'),T('codigo','Código de vinculación','Compártelo con otras personas que cuiden de ella para coordinaros.'),T('datos','Sus datos','Tipo y grado de dependencia y vuestra relación.'),T('vinc','Personas vinculadas','Quién más cuida de esta persona. Puedes desvincular a alguien.')],
+ apoyo:[T('lead','Canal de apoyo','Tu lugar para encontrar a gente, aprender a pedir ayudas y hablar con alguien.'),T('telefonos','Si necesitas hablar ahora','Teléfonos gratuitos donde te escuchan. Toca el botón para llamar.'),T('urg','Emergencias','Si hay un riesgo inmediato, llama al 112.'),T('pronto','Lo que viene','Estas secciones llegarán en próximas versiones.'),T('auto','Tu autoevaluación','Consulta tu último resultado o haz el test.')],
+ ayudas:[T('ban','Ayudas para ti','Los apoyos más habituales para personas que cuidan.'),T('lead','Por dónde empezar','Normalmente, en los servicios sociales de tu ayuntamiento.'),T('lista','Cada ayuda','Qué es y para qué sirve.')]};
+let tour=null;
+function startTour(){const base=routeBase().base,list=(TOURS[base]||[]).filter(s=>document.querySelector(`[data-t="${s.s}"]`));
+ if(!list.length){toast('Esta pantalla no tiene visita guiada');return}
+ tour={list,i:0};layer.innerHTML='';tourEl.hidden=false;
+ tourEl.innerHTML=`<div class="tcatch"></div><div class="tspot"></div><div class="ttip" role="dialog" aria-modal="true" aria-live="polite"></div>`;showStep()}
+function endTour(){tour=null;tourEl.hidden=true;tourEl.innerHTML=''}
+function showStep(){if(!tour)return;const st=tour.list[tour.i],el=document.querySelector(`[data-t="${st.s}"]`);if(!el){endTour();return}
+ const fixed=getComputedStyle(el).position==='fixed'||el.closest('.nav,.hd');
+ if(!fixed){const r=el.getBoundingClientRect(),vh=innerHeight;if(r.top<80||r.bottom>vh-100)scrollTo({top:scrollY+r.top-Math.max(90,(vh-r.height)/2),behavior:'instant'})}
+ const tip=tourEl.querySelector('.ttip'),n=tour.list.length;
+ tip.innerHTML=`<span class="k">${tour.i+1} de ${n}</span><h3>${esc(st.t)}</h3><p>${esc(st.d)}</p><div class="tb"><button class="skip2" data-a="tour-end">${tour.i<n-1?'Saltar visita':'Cerrar'}</button>${tour.i?`<button class="btn out" data-a="tour-prev">Anterior</button>`:''}<button class="btn dark" data-a="tour-next">${tour.i<n-1?'Siguiente':'Terminar'}</button></div>`;
+ requestAnimationFrame(placeStep);tip.querySelector('[data-a=tour-next]').focus({preventScroll:true})}
+function placeStep(){if(!tour)return;const st=tour.list[tour.i],el=document.querySelector(`[data-t="${st.s}"]`);if(!el)return;
+ const r=el.getBoundingClientRect(),p=8,sp=tourEl.querySelector('.tspot'),tip=tourEl.querySelector('.ttip');
+ const L=Math.max(4,r.left-p),Tt=Math.max(4,r.top-p),W=Math.min(innerWidth-8,r.width+2*p),H=Math.min(innerHeight-8,r.height+2*p);
+ Object.assign(sp.style,{left:L+'px',top:Tt+'px',width:W+'px',height:H+'px'});
+ const tw=tip.offsetWidth,th=tip.offsetHeight,vw=innerWidth,vh=innerHeight;let top,left;
+ left=Math.min(Math.max(12,L+W/2-tw/2),vw-tw-12);
+ if(Tt+H+12+th<vh)top=Tt+H+12;else if(Tt-12-th>0)top=Tt-12-th;
+ else{const vis=Math.max(Tt,0)+Math.min(H,vh)/2;top=Math.min(Math.max(12,vis-th/2),vh-th-12);
+  if(L-24-tw>0)left=L-12-tw;else if(L+W+12+tw<vw)left=L+W+12;else top=Math.max(12,vh-th-12)}
+ Object.assign(tip.style,{top:top+'px',left:left+'px'})}
+addEventListener('resize',()=>{if(tour)placeStep()});addEventListener('scroll',()=>{if(tour)placeStep()},{passive:true});
+
+/* ---------- router ---------- */
+const AUTH=['inicio','pildoras','pildora','calendario','perfil','dependiente','apoyo','ayudas','test-intro','test','resultado'];
+function routeBase(){let r=location.hash.slice(1);if(!r)r=S.loggedIn?'inicio':(introSeen?'acceso':'splash');if(r==='bienestar')r='apoyo';
+ const m=r.match(/^(pildora|dependiente)-(.+)$/);return{r,base:m?m[1]:r,arg:m?m[2]:null}}
+let stopScene=()=>{};
+function render(){stopScene();stopScene=()=>{};let {r,base,arg}=routeBase();
+ if(!V[base]){base='inicio';r='inicio'}
+ if(!S.loggedIn&&AUTH.includes(base)){base='acceso';r='acceso'}
+ if(base==='test'&&ui.q>7)ui.q=0;
+ endTour();
+ const v=V[base](arg);
+ view.innerHTML=`<div class="fade" style="display:flex;flex-direction:column">${v.h}</div>`;
+ chrome.innerHTML=(v.nav?nav(r):'')+(v.ov||'');
+ document.body.classList.toggle('has-nav',!!v.nav);
+ document.querySelector('meta[name=theme-color]').content=['test','resultado'].includes(base)?'#1D1D1B':'#F5F5F5';
+ scrollTo({top:0,behavior:'instant'});layer.innerHTML='';
+ bindSelects(view);freezeThumbs();
+ const q2=$('#q2');if(q2)q2.addEventListener('input',e=>{ui.q2=e.target.value;drawGrid()});
+ v.after&&v.after()}
+const bindSelects=root=>root.querySelectorAll('.f select').forEach(s=>s.addEventListener('change',()=>s.parentElement.classList.toggle('has',!!s.value)));
+function go(r){if(location.hash.slice(1)===r)render();else location.hash=r}
+addEventListener('hashchange',()=>{ui.edit=false;render()});
+let wasD=matchMedia('(min-width:900px)').matches;addEventListener('resize',()=>{const d=matchMedia('(min-width:900px)').matches;if(d!==wasD){wasD=d;const n=$('.nav');if(n)n.outerHTML=nav(routeBase().r)}});
+
+/* ---------- hojas y avisos ---------- */
+let tt;function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2800)}
+function sheet(h,after){layer.innerHTML=`<div class="shw" role="dialog" aria-modal="true"><div class="scrim" data-a="close"></div><div class="sheet" tabindex="-1">${h}</div></div>`;
+ bindSelects(layer);after&&after(layer);layer.querySelector('.sheet').focus({preventScroll:true})}
+addEventListener('keydown',e=>{
+ if(tour){if(e.key==='Escape')endTour();else if(e.key==='ArrowRight')act['tour-next']();else if(e.key==='ArrowLeft')act['tour-prev']();return}
+ if(e.key==='Escape')layer.innerHTML='';const sl=$('#slides');if(sl&&!layer.innerHTML&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))sl.scrollBy({left:(e.key==='ArrowRight'?1:-1)*sl.clientWidth,behavior:'smooth'})});
+const formData=f=>Object.fromEntries(new FormData(f).entries());
+function readDeps(){const f=view.querySelector('form[data-f=reg2]');if(!f)return;R().deps=[...f.querySelectorAll('fieldset')].map(fs=>{const o={};fs.querySelectorAll('input,select').forEach(x=>o[x.name]=x.value);return o});save()}
+
+function evForm(e){const isNew=!e;e=e||{date:ui.sel,time:'10:00',type:'cita',color:TY('cita').c,vis:'compartida',who:ui.cw==='__yo'?'':(ui.cw||S.deps[0]?.nombre||'')};
+ return `<h2>${isNew?'Nueva cita o recordatorio':'Editar'}</h2><form data-f="ev" data-id="${isNew?'':e.id}" novalidate>
+ <p class="lbl">Tipo</p><div class="pills">${TYPES.map(t=>`<label class="pill"><input type="radio" name="type" value="${t.k}" ${t.k===e.type?'checked':''}><span><i style="background:${t.c}"></i>${t.l}</span></label>`).join('')}</div>
+ ${fld('title','Título',e.title||'','text-only')}
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label class="f has"><input name="date" type="date" value="${esc(e.date)}"><span>Fecha</span></label><label class="f has"><input name="time" type="time" value="${esc(e.time)}"><span>Hora</span></label></div>
+ <label class="f has"><select name="who"><option value="" ${!e.who?'selected':''}>Para mí</option>${S.deps.map(d=>`<option ${d.nombre===e.who?'selected':''}>${esc(d.nombre)}</option>`).join('')}</select><span>Para quién</span>${ic('down')}</label>
+ <p class="lbl">Quién puede verla</p><div class="pills"><label class="pill"><input type="radio" name="vis" value="privada" ${e.vis==='privada'?'checked':''}><span>${ic('lock')}Privada · solo tú</span></label><label class="pill"><input type="radio" name="vis" value="compartida" ${e.vis!=='privada'?'checked':''}><span>${ic('users')}<b style="font-weight:inherit" id="visl">Compartida</b></span></label></div>
+ <p class="lbl">Color</p><div class="sw">${PALETTE.map(c=>`<label><input type="radio" name="color" value="${c}" ${c===e.color?'checked':''} aria-label="Color ${c}"><span style="--c:${c}"></span></label>`).join('')}</div>
+ ${fld('desc','Descripción',e.desc||'','text-only')}${fld('place','Lugar',e.place||'','text-only')}
+ <p class="err" id="eerr"></p><div class="stack" style="margin-top:6px"><button class="btn dark">Guardar</button>${isNew?'':`<button type="button" class="btn warn" data-a="ev-del" data-id="${e.id}">Eliminar</button>`}<button type="button" class="btn out" data-a="close">Cancelar</button></div></form>`}
+function evAfter(root){const f=root.querySelector('form[data-f=ev]');let touched=!!f.dataset.id;
+ const visl=()=>{const w=f.who.value;root.querySelector('#visl').textContent=w?`Compartida con quienes cuidan a ${w}`:'Compartida con quienes cuidan contigo'};
+ f.querySelectorAll('input[name=color]').forEach(x=>x.addEventListener('change',()=>touched=true));
+ f.querySelectorAll('input[name=type]').forEach(x=>x.addEventListener('change',()=>{if(!touched){const c=TY(x.value).c;const r=f.querySelector(`input[name=color][value="${c}"]`);if(r)r.checked=true}}));
+ f.who.addEventListener('change',visl);visl()}
+
+/* ---------- acciones ---------- */
+const act={
+ go:a=>go(a.dataset.to),
+ 'intro-done':()=>{const r=location.hash.slice(1),onS=r===''||r==='splash';introSeen=true;try{sessionStorage.setItem('alenda-intro','1')}catch(e){}if(onS)go(S.loggedIn?'inicio':'acceso')},
+ eye:a=>{const i=a.parentElement.querySelector('input'),sh=i.type==='password';i.type=sh?'text':'password';a.innerHTML=ic(sh?'eyeoff':'eye');a.setAttribute('aria-label',sh?'Ocultar contraseña':'Mostrar contraseña')},
+ forgot:()=>sheet(`<h2>Recuperar contraseña</h2><p>En la app real te enviaremos un enlace a tu correo para crear una nueva contraseña.</p><button class="btn dark" data-a="close">Entendido</button>`),
+ 'reg-cancel':()=>{S.reg=null;save();go('acceso')},
+ 'dep-add':()=>{readDeps();R().deps.push({});render();const fs=view.querySelectorAll('fieldset');fs[fs.length-1].scrollIntoView({behavior:'smooth',block:'start'})},
+ 'dep-del':a=>{readDeps();R().deps.splice(+a.dataset.i,1);render()},
+ 'link-code':()=>sheet(`<h2>Vincular por código</h2><p>Si otra persona cuidadora ya ha registrado a tu familiar, pídele su código de vinculación.</p><form data-f="link" novalidate>${fld('codigo','Código (XXXX-XXXX)','','text-only','autocapitalize="characters" maxlength="9"')}<p class="err" id="lerr"></p><div class="stack"><button class="btn dark">Vincular</button><button type="button" class="btn out" data-a="close">Cancelar</button></div></form>`),
+ privacy:(a,e)=>{e.preventDefault();sheet(`<h2>Política de privacidad</h2><p>Texto legal pendiente para esta versión de prueba. En la app real aquí se mostrará la política completa de alenda.</p><button class="btn dark" data-a="close">Cerrar</button>`)},
+ 'test-start':()=>{ui.q=0;go('test')},
+ 'test-skip':()=>{toast('Puedes hacerlo cuando quieras desde el inicio');go('inicio')},
+ 'q-back':()=>{ui.q=Math.max(0,ui.q-1);render()},
+ answer:a=>{const v=+a.dataset.v;S.answers[ui.q]=v;save();a.classList.add('pk','sel');
+  setTimeout(()=>{if(ui.q<7){ui.q++;render()}else{const sc=S.answers.reduce((s,x)=>s+x,0);S.results.push({date:today(),score:sc,answers:S.answers.slice(),edad:S.user.edad,genero:S.user.genero});S.answers=Array(8).fill(null);save();ui.q=0;ui.anim=true;go('resultado')}},240)},
+ tour:()=>startTour(),
+ 'tour-next':()=>{if(!tour)return;if(tour.i<tour.list.length-1){tour.i++;showStep()}else endTour()},
+ 'tour-prev':()=>{if(!tour||!tour.i)return;tour.i--;showStep()},
+ 'tour-end':()=>endTour(),
+ about:()=>sheet(`<h2>Sobre alenda</h2><p>alenda es una app diseñada para cuidar de quienes cuidan: información práctica, organización del día a día y un canal de apoyo para ti.</p><p>Esta es una versión de prueba. Lo que escribas se guarda solo en este navegador.</p><button class="btn dark" data-a="close">Cerrar</button>`),
+ menu:()=>sheet(`<div class="menu"><button data-a="go" data-to="perfil">${ic('user')}Mi perfil</button><button data-a="go" data-to="test-intro">${ic('redo')}Hacer el test de nuevo</button><button data-a="tour">${ic('compass')}Visita guiada de esta pantalla</button><button data-a="replay">${ic('play')}Ver la introducción</button><button data-a="about">${ic('info')}Sobre alenda</button><button data-a="logout">${ic('out')}Cerrar sesión</button><button class="warn" data-a="reset">${ic('redo')}Reiniciar el prototipo</button></div>`),
+ close:()=>layer.innerHTML='',
+ replay:()=>{introSeen=false;try{sessionStorage.removeItem('alenda-intro')}catch(e){}go('splash')},
+ logout:()=>{S.loggedIn=false;save();go('acceso')},
+ reset:()=>sheet(`<h2>¿Reiniciar el prototipo?</h2><p>Se borrarán tu registro, resultados, favoritas y citas de este navegador.</p><div class="stack"><button class="btn dark" data-a="reset-ok">Sí, reiniciar</button><button class="btn out" data-a="close">Cancelar</button></div>`),
+ 'reset-ok':()=>{S=fresh();save();ui={q:0,edit:false,q2:'',onlyFav:false,showF:false,cat:'',anim:false,cv:'semana',sel:today(),cw:''};introSeen=false;try{sessionStorage.removeItem('alenda-intro')}catch(e){}location.hash='';render()},
+ fav:a=>{const id=a.dataset.id,i=S.favs.indexOf(id);i<0?S.favs.push(id):S.favs.splice(i,1);save();const on=i<0;$$(`[data-a=fav][data-id="${id}"]`).forEach(b=>b.classList.toggle('on',on));toast(on?'Guardada en favoritas':'Quitada de favoritas');if(ui.onlyFav&&$('#pgrid'))drawGrid()},
+ ptab:a=>{S.pTab=a.dataset.t2;ui.cat='';save();$$('[data-a=ptab]').forEach(b=>b.classList.toggle('on',b===a));drawGrid()},
+ filt:a=>{ui.showF=!ui.showF;a.classList.toggle('on',ui.showF||!!ui.cat);drawGrid()},
+ cat:a=>{ui.cat=a.dataset.c;drawGrid()},
+ onlyfav:a=>{ui.onlyFav=!ui.onlyFav;a.classList.toggle('on',ui.onlyFav);drawGrid()},
+ soon:()=>toast('Esta píldora estará disponible próximamente'),
+ rail:a=>{const r=$('#rail');r.scrollBy({left:+a.dataset.d*r.clientWidth*.8,behavior:'smooth'})},
+ sl:a=>{const s=$('#slides');s.scrollBy({left:+a.dataset.d*s.clientWidth,behavior:'smooth'})},
+ day:a=>{ui.sel=a.dataset.d;const out=a.classList.contains('out');render();if(out)toast(cap(fmt(ui.sel,{month:'long'})))},
+ cview:a=>{ui.cv=a.dataset.v;render()},
+ cnav:a=>{const d=+a.dataset.d;if(ui.cv==='mes'){const f=fromIso(ui.sel);ui.sel=iso(new Date(f.getFullYear(),f.getMonth()+d,1))}else ui.sel=addD(ui.sel,7*d);render()},
+ ctoday:()=>{ui.sel=today();render()},
+ 'ev-add':()=>sheet(evForm(),evAfter),
+ 'ev-edit':a=>{const e=S.events.find(x=>String(x.id)===a.dataset.id);if(e)sheet(evForm(e),evAfter)},
+ 'ev-del':a=>{S.events=S.events.filter(x=>String(x.id)!==a.dataset.id);save();layer.innerHTML='';render();toast('Eliminada del calendario')},
+ edit:()=>{ui.edit=!ui.edit;render()},
+ 'dep-new':()=>sheet(`<h2>Añadir persona a tu cargo</h2><form data-f="depnew" novalidate>${depFields({},0,1)}<p class="err" id="derr"></p><div class="stack" style="margin-top:16px"><button class="btn dark">Añadir</button><button type="button" class="btn out" data-a="close">Cancelar</button></div></form>`),
+ copy:a=>{const c=a.dataset.c;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('Código copiado'),()=>toast('Tu código: '+c))},
+ unlink:a=>{const d=S.deps[+a.dataset.i],n=d.vinc[+a.dataset.k];sheet(`<h2>¿Desvincular a ${esc(n)}?</h2><p>Dejará de ver la información de ${esc(d.nombre)}.</p><div class="stack"><button class="btn dark" data-a="unlink-ok" data-i="${a.dataset.i}" data-k="${a.dataset.k}">Desvincular</button><button class="btn out" data-a="close">Cancelar</button></div>`)},
+ 'unlink-ok':a=>{S.deps[+a.dataset.i].vinc.splice(+a.dataset.k,1);save();render();toast('Persona desvinculada')}
+};
+const err=(id,m)=>{const e=document.getElementById(id);if(e)e.textContent=m};
+const forms={
+ login:f=>{const d=formData(f);if(!d.email||!d.pass){toast('Escribe tu correo y contraseña');return}S.user.email=d.email;S.loggedIn=true;save();go('inicio')},
+ reg1:f=>{const d=formData(f);if(!d.nombre)return err('err','Escribe tu nombre para continuar.');Object.assign(R().user,d);save();go('registro-2')},
+ reg2:()=>{readDeps();if(!R().deps.some(d=>d.nombre))return err('err','Escribe al menos el nombre de la persona que cuidas.');go('registro-3')},
+ reg3:f=>{const d=formData(f);if(!d.email||!d.email.includes('@'))return err('err','Escribe un correo electrónico válido.');if(!d.pass||d.pass.length<6)return err('err','La contraseña debe tener al menos 6 caracteres.');if(d.pass!==d.pass2)return err('err','Las contraseñas no coinciden.');if(!d.priv)return err('err','Para registrarte tienes que aceptar la política de privacidad.');
+  const reg=R();S.user=Object.fromEntries(Object.keys(fresh().user).map(k=>[k,'']));Object.assign(S.user,reg.user,{email:d.email});
+  S.deps=reg.deps.filter(x=>x.nombre).map(x=>({...x,codigo:code(),vinc:[]}));S.results=[];S.answers=Array(8).fill(null);
+  const who=S.deps[0]?.nombre||'';S.events=sampleEvents().filter(e=>e.id!==1).map(e=>({...e,who:e.who?who:''}));
+  S.consent={com:!!d.com,datiacare:!!d.datia};S.reg=null;S.loggedIn=true;save();go('test-intro')},
+ link:f=>{const c=(formData(f).codigo||'').toUpperCase().trim();if(!/^[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(c))return err('lerr','El código tiene 8 caracteres, por ejemplo AB12-CD34.');layer.innerHTML='';toast('Código válido: en la app real se vincularía la persona')},
+ ev:f=>{const d=formData(f);if(!d.title)return err('eerr','Ponle un título.');if(!d.date)return err('eerr','Elige una fecha.');
+  const o={title:d.title,date:d.date,time:d.time||'00:00',who:d.who,type:d.type||'otro',color:d.color||TY(d.type).c,vis:d.vis||'compartida',desc:d.desc,place:d.place};
+  if(f.dataset.id){Object.assign(S.events.find(x=>String(x.id)===f.dataset.id),o)}else S.events.push({id:Date.now(),...o});
+  save();ui.sel=o.date;layer.innerHTML='';render();toast(f.dataset.id?'Cambios guardados':(o.vis==='privada'?'Guardada solo para ti':'Guardada y compartida'))},
+ prof:f=>{Object.assign(S.user,formData(f));save();ui.edit=false;render();toast('Perfil actualizado')},
+ dep:f=>{const o={};f.querySelectorAll('input,select').forEach(x=>o[x.name]=x.value);Object.assign(S.deps[+f.dataset.i],o);save();ui.edit=false;render();toast('Datos guardados')},
+ depnew:f=>{const o={};f.querySelectorAll('input,select').forEach(x=>o[x.name]=x.value);if(!o.nombre)return err('derr','Escribe su nombre.');S.deps.push({...o,codigo:code(),vinc:[]});save();layer.innerHTML='';render();toast('Persona añadida')}
+};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const fn=act[a.dataset.a];if(fn){if(a.tagName==='A')e.preventDefault();fn(a,e)}});
+document.addEventListener('submit',e=>{e.preventDefault();const fn=forms[e.target.dataset.f];fn&&fn(e.target)});
+render();
+}
+</script>
+</body>
+</html>
